@@ -1272,6 +1272,7 @@ async def test_own_model_real_render_and_file_download(account):
                 "bullet_points": [
                     "Built a **FastAPI** service to index audited **PostgreSQL** records.",
                     "Added **pytest** coverage for API validation and deployment workflows.",
+                    "Shipped **Docker** images through a repeatable release workflow.",
                 ],
             }
             for slot in (1, 2)
@@ -1282,6 +1283,7 @@ async def test_own_model_real_render_and_file_download(account):
                 "technologies": ["Python", "PostgreSQL"],
                 "bullet_points": [
                     "Wrote **PostgreSQL** queries for indexed search.", "Packaged the API with **Docker**.",
+                    "Covered the search path with **pytest** checks.",
                 ],
             }
             for slot in (1, 2)

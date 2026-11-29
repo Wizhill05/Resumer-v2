@@ -98,7 +98,8 @@ def test_thin_draft_is_underfilled_with_concrete_additions(pc_thin):
     under = next(i for i in ev.issues if i["kind"] == "underfilled_page")
     assert under["severity"] == "blocking" and under["free_lines"] >= 5
     paths = [a.get("path") for a in under["suggested_additions"]]
-    assert "experiences[0].bullet_points" in paths  # entries below their max bullet count
+    # trimmed slots come first; with both trimmed only the 2nd project is offered (undoes the trim order)
+    assert paths[0] == "projects[1].bullet_points" and "experiences[1].bullet_points" not in paths
     assert any(a.get("source_id") == "extra_1" for a in under["suggested_additions"])  # unused extracurricular
     assert "summary" in paths
     text = under["instruction"]
@@ -106,7 +107,7 @@ def test_thin_draft_is_underfilled_with_concrete_additions(pc_thin):
     assert text.index("add a bullet") < text.index("extracurricular") < text.index("summary")
     # every suggestion is expressible with the revision API
     revs = [
-        {"op": "append", "path": "experiences[0].bullet_points", "text": "x"},
+        {"op": "append", "path": "projects[1].bullet_points", "text": "x"},
         {"op": "append", "path": "extracurriculars", "source_id": "extra_1", "text": "y"},
     ]
     assert cd.apply_revisions(ev.client_draft, revs)[1] == []
@@ -768,7 +769,7 @@ def test_underfill_and_orphans_come_together_at_the_max_font():
     """F2: at the maximum font the pin cannot change while the page fits, so underfill and the orphans
     measured at that font are returned in one round, and the additions fit the free lines (F3a)."""
     s = snap(PC, mode="proper")
-    ev = evaluate(s, make_draft(s, bullet_chars=150, bullets_per_entry=2, extras=0, summary_words=14, light=True))
+    ev = evaluate(s, make_draft(s, bullet_chars=150, trim=True, extras=0, summary_words=14, light=True))
     assert ev.layout["font_size"] == s["manifest"]["max_font_size"] and ev.layout["font_stable"] is True
     shown = kinds(ev, "blocking")
     assert "underfilled_page" in shown and "orphan" in shown
@@ -849,7 +850,7 @@ def test_score_prefers_a_later_fuller_draft_over_an_early_half_empty_one():
     """A12 (Luna run 1): the half-empty first draft hid its orphans behind the underfill stage and was
     kept as "best"; measured defects now count regardless of the stage shown."""
     s = snap(PC, mode="proper")
-    early = evaluate(s, make_draft(s, bullet_chars=125, bullets_per_entry=2, extras=0, summary_words=14), submissions=1)
+    early = evaluate(s, make_draft(s, bullet_chars=125, trim=True, extras=0, summary_words=14), submissions=1)
     assert early.layout["feedback_stage"] == 2 and early.layout["orphans"] >= 2  # orphans measured, not shown
     later_draft = full_draft(s)
     later_draft["experiences"][0]["bullet_points"][1] = cut_to(BULLET_BANK[3], 125)
@@ -885,3 +886,33 @@ def test_proper_mode_orphan_offers_source_detail_or_one_line_never_padding():
     assert one["min"] < one["max"] < orphan["visible_chars"]
     material = orphan.get("unused_source_material") or {}
     assert any(material.get(k) for k in ("technologies", "metrics", "source_phrases")), material
+
+
+def test_overflow_suggests_only_the_trim_slots_in_server_order(pc_huge):
+    _, ev = pc_huge
+    overflow = ev.issues[0]
+    removes = [c["path"] for c in overflow["suggested_cuts"] if c["op"] == "remove" and ".bullet_points[" in c["path"]]
+    allowed = ["experiences[1].bullet_points[2]", "projects[1].bullet_points[2]"]
+    assert removes == allowed[: len(removes)] and removes, removes
+    assert all(not c["path"].startswith(("experiences[0]", "projects[0]")) or c["op"] == "set"
+               for c in overflow["suggested_cuts"])
+
+
+def test_overflow_does_not_resuggest_a_used_trim_slot():
+    s = snap(PC, split={"experience": 3, "projects": 3})
+    draft = huge_draft(s)
+    draft["experiences"][1]["bullet_points"].pop()
+    ev = evaluate(s, draft)
+    overflow = next(i for i in ev.issues if i["kind"] == "page_overflow")
+    removes = [c["path"] for c in overflow["suggested_cuts"] if c["op"] == "remove"]
+    assert not any(p.startswith("experiences") for p in removes)
+    assert all(p.startswith(("projects[1]", "extracurriculars")) for p in removes)
+    assert "projects[1].bullet_points[2]" in removes  # the experience trim is used, so the project is next
+
+
+def test_professional_sans_never_suggests_bullet_removal():
+    s = snap(PS)
+    ev = evaluate(s, huge_draft(s))
+    for issue in ev.issues:
+        if issue["kind"] == "page_overflow":
+            assert not [c for c in issue["suggested_cuts"] if c["op"] == "remove" and ".bullet_points[" in c["path"]]

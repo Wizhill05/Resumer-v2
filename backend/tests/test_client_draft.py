@@ -115,7 +115,8 @@ def test_brief_rules_are_one_resolved_set_without_contradictions(template, mode)
         assert "two full lines" not in extra[0] and "one line, at most 85" in extra[0]
         assert sk["categories"] == "3-4" and sk["total"] == "14-20" and sk["max_total"] == 20
     else:
-        assert "2-3 per experience and 2-3 per project" in text
+        assert "exactly 3 per experience and exactly 3 per project" in text
+        assert "last bullet of the 2nd experience" in text and "2-3 per" not in text
         assert sk["categories"] == "4-6" and sk["total"] == "16-24" and sk["max_total"] == 24
 
 
@@ -359,7 +360,7 @@ def test_proper_mode_thin_source_allows_one_bullet_but_larp_needs_two():
     proper = _built("thin", mode="proper")["snapshot"]
     larp = _built("thin", mode="larp")["snapshot"]
     for snap, expect_error in ((proper, False), (larp, True)):
-        draft = make_draft(snap, bullet_chars=150, bullets_per_entry=2)
+        draft = make_draft(snap, bullet_chars=150)
         draft["experiences"][1]["bullet_points"] = draft["experiences"][1]["bullet_points"][:1]
         _, errors = cd.normalize_draft(snap, draft)
         assert ("too_few_bullets" in _codes(errors)) is expect_error
@@ -814,3 +815,65 @@ def test_normalize_merges_same_named_skill_categories(stored_draft):
     assert errors == []
     langs = [c for c in out["skills"] if c["category"].casefold() == "languages"]
     assert len(langs) == 1 and langs[0]["items"] == ["Python", "SQL"]
+
+
+# ── Bullet target and trim slots ──────────────────────────────────────────────
+
+
+def test_brief_asks_for_exactly_the_template_max_bullets():
+    req = _built()["brief"]["requirements"]
+    assert req["bullets_per_experience"] == {"min": 3, "max": 3} and req["bullets_per_project"] == {"min": 3, "max": 3}
+    notes = " ".join(_built()["brief"]["output_format"]["notes"])
+    assert "exactly 3" in notes and "2-3" not in notes
+
+
+def _larp_snap():
+    return _built(mode="larp")["snapshot"]
+
+
+def _trim(draft, section, i=1):
+    draft[section][i]["bullet_points"] = draft[section][i]["bullet_points"][:-1]
+
+
+def test_two_bullets_outside_a_trim_slot_are_rejected():
+    snap = _larp_snap()
+    for section, i in (("experiences", 0), ("projects", 0), ("experiences", 2), ("projects", 2)):
+        draft = full_draft(snap)
+        if len(draft[section]) <= i:
+            continue
+        _trim(draft, section, i)
+        assert "too_few_bullets" in _codes(cd.normalize_draft(snap, draft)[1]), (section, i)
+
+
+def test_second_experience_may_lose_one_bullet_but_not_two():
+    snap = _larp_snap()
+    draft = full_draft(snap)
+    _trim(draft, "experiences")
+    assert cd.normalize_draft(snap, draft)[1] == []
+    _trim(draft, "experiences")
+    assert "too_few_bullets" in _codes(cd.normalize_draft(snap, draft)[1])
+
+
+def test_second_project_trim_needs_the_experience_trim_first():
+    snap = _larp_snap()
+    draft = full_draft(snap)
+    _trim(draft, "projects")
+    errors = cd.normalize_draft(snap, draft)[1]
+    assert "trim_order" in _codes(errors) and "experiences[1]" in errors[0]["message"]
+    _trim(draft, "experiences")
+    assert cd.normalize_draft(snap, draft)[1] == []
+
+
+def test_professional_sans_has_no_trim_slots():
+    snap = _built(template="professional-sans")["snapshot"]
+    draft = full_draft(snap)
+    assert cd.normalize_draft(snap, draft)[1] == []
+    _trim(draft, "experiences")
+    assert "too_few_bullets" in _codes(cd.normalize_draft(snap, draft)[1])
+
+
+def test_proper_mode_evidence_floor_still_lowers_the_floor():
+    snap = _built("thin", mode="proper")["snapshot"]
+    draft = make_draft(snap, bullet_chars=150)
+    draft["experiences"][1]["bullet_points"] = draft["experiences"][1]["bullet_points"][:1]
+    assert "too_few_bullets" not in _codes(cd.normalize_draft(snap, draft)[1])

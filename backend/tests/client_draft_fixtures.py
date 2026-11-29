@@ -309,11 +309,13 @@ def make_draft(
     experience_ids: list[str] | None = None,
     project_ids: list[str] | None = None,
     light: bool = False,
+    trim: bool = False,
 ) -> dict:
     """A structurally valid client draft for ``snapshot`` with controlled lengths.
 
     ``bullet_chars`` is one length for every bullet or a list consumed in page order (experiences then
-    projects, cycling). ``bullets_per_entry`` defaults to the template maximum.
+    projects, cycling). ``bullets_per_entry`` defaults to the template maximum. ``trim`` drops the last bullet of
+    experiences[1] and projects[1] (the server's overflow trim slots; a no-op on professional-sans).
     """
     req = snapshot["requirements"]
     lengths = bullet_chars if isinstance(bullet_chars, list) else [bullet_chars]
@@ -334,7 +336,7 @@ def make_draft(
         "and logistics companies"
     ).split()
     n_extra = req["extracurriculars_max"] if extras is None else extras
-    return {
+    draft = {
         "job_analysis": {
             "job_title": JOB_TITLE, "company": COMPANY,
             "key_requirements": ["Python backend services", "PostgreSQL performance", "Kubernetes on AWS"],
@@ -362,6 +364,11 @@ def make_draft(
             for k, sid in enumerate(_ids(snapshot, "extracurriculars")[:n_extra])
         ],
     }
+    if trim and snapshot.get("template_id") != "professional-sans":
+        for section in ("experiences", "projects"):
+            if len(draft[section]) > 1 and len(draft[section][1]["bullet_points"]) > 1:
+                draft[section][1]["bullet_points"].pop()
+    return draft
 
 
 # Bullet length a server-style full résumé uses: the top of the 2-line window at the font a full
@@ -400,7 +407,7 @@ def brief_draft(snapshot: dict, *, bullets_per_entry: int | None = None, mid: bo
 
 def thin_draft(snapshot: dict) -> dict:
     """Short one-line bullets, short summary, no extracurriculars: leaves the page visibly empty."""
-    return make_draft(snapshot, bullet_chars=80, bullets_per_entry=2, extras=0, summary_words=12)
+    return make_draft(snapshot, bullet_chars=80, extras=0, summary_words=12, trim=True)
 
 
 def huge_draft(snapshot: dict) -> dict:

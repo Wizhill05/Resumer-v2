@@ -275,8 +275,8 @@ def _requirements(manifest: dict, content_split: dict, mode: str, n_exp: int, n_
         "projects": proj_count,
         "synthetic_project_allowed": mode == "super_larp" and proj_count >= 1,
         "extracurriculars_max": min(1 if compact else 3, n_extra),
-        "bullets_per_experience": {"min": min(2, max_exp_b), "max": max_exp_b},
-        "bullets_per_project": {"min": min(2, max_proj_b), "max": max_proj_b},
+        "bullets_per_experience": {"min": max_exp_b, "max": max_exp_b},
+        "bullets_per_project": {"min": max_proj_b, "max": max_proj_b},
         "summary_words_max": SUMMARY_WORDS_MAX,
         "skills": {
             "categories": f"{min_categories}-{max_categories}",
@@ -475,8 +475,13 @@ def _writing_rules(snapshot: dict) -> list[str]:
         + ("" if larp else " and skills with no basis in candidate_data")
         + f", and may add skills evidenced in the candidate's material up to {sk['max_total']} in total; the "
         f"section never goes over {sk['max_total']}.",
-        f"Bullets: {count(exp_b)} per experience and {count(proj_b)} per project (an entry with a min_bullets field "
-        "may have that many). Each bullet: strong past-tense action verb + what was built + bold tools + how + "
+        f"Bullets: write {count(exp_b)} per experience and {count(proj_b)} per project (an entry with a "
+        "min_bullets field may have that many)"
+        + ("." if compact else (
+            "; if the page overflows the server tells you which bullet to drop: only the last bullet of the 2nd "
+            "experience, then the last bullet of the 2nd project, may be dropped. Never drop other bullets to make "
+            "room; shorten text instead."))
+        + " Each bullet: strong past-tense action verb + what was built + bold tools + how + "
         "result; the bullets of one entry each prove something different.",
         "Bullets: " + (
             "you may embellish within each real role and project: add job-required features, tools, and plausible "
@@ -594,9 +599,9 @@ def _output_format(snapshot: dict) -> dict:
         f"experiences: exactly {req['experiences']} entries; projects: exactly {req['projects']} entries; "
         f"extracurriculars: 0-{req['extracurriculars_max']} entries. Each entry uses a source_id from candidate_data, "
         "once. List order = order on the page (strongest first).",
-        f"Bullets per experience: {req['bullets_per_experience']['min']}-{req['bullets_per_experience']['max']}; "
-        f"per project: {req['bullets_per_project']['min']}-{req['bullets_per_project']['max']} "
-        "(an entry with a min_bullets field may have fewer).",
+        f"Bullets per experience: exactly {req['bullets_per_experience']['max']}; "
+        f"per project: exactly {req['bullets_per_project']['max']} "
+        "(an entry with a min_bullets field may have that many).",
         "role, organization, location, dates, project names and links, education and contact details are filled "
         "in by the server from the profile: do not send them.",
         "job_analysis is optional but recommended: extracted_skills is used for skills coverage.",
@@ -771,6 +776,22 @@ def _min_bullets(snapshot: dict, source: dict | None, section: str) -> int:
     return min(base, evidence)
 
 
+def _trim_floor(snapshot: dict, source: dict | None, section: str) -> int:
+    """Fewest bullets a trim slot may keep: one under its floor, never below 1 (compact: no trims)."""
+    floor = _min_bullets(snapshot, source, section)
+    if snapshot.get("template_id") == "professional-sans":
+        return floor
+    return max(floor - 1, 1)
+
+
+def _exp1_unlocks_project_trim(snapshot: dict, bullets: list | None, source: dict | None) -> bool:
+    """The 2nd project may be trimmed once the 2nd experience is trimmed, or has nothing left to trim."""
+    if bullets is None or source is None:
+        return True
+    return len(bullets) <= _trim_floor(snapshot, source, "experiences") or (
+        _trim_floor(snapshot, source, "experiences") >= _min_bullets(snapshot, source, "experiences"))
+
+
 def _skills_input(raw: Any, path: str, errors: list[dict]) -> list[dict] | None:
     """Accept {"Cat": [..]}, [{"category": .., "items"|"skills": [..]}]; return ordered [{category, items}]."""
     pairs: list[tuple[Any, Any]] = []
@@ -852,15 +873,26 @@ def _bullets_input(raw: Any, path: str, errors: list[dict], wraps_above: int) ->
 
 
 def _check_bullets(
-    snapshot: dict, bullets: list[str], path: str, section: str, source: dict | None, errors: list[dict]
+    snapshot: dict, bullets: list[str], path: str, section: str, source: dict | None, errors: list[dict],
+    index: int = 0, exp1: tuple[list | None, dict | None] = (None, None),
 ) -> None:
     req = snapshot["requirements"]
     limits = req["bullets_per_experience" if section == "experiences" else "bullets_per_project"]
     if len(bullets) > limits["max"]:
         _err(errors, path, "too_many_bullets", f"Use at most {limits['max']} bullets here (got {len(bullets)}).")
     min_b = _min_bullets(snapshot, source, section)
-    if len(bullets) < min_b:
-        _err(errors, path, "too_few_bullets", f"Write at least {min_b} bullets here (got {len(bullets)}).")
+    if len(bullets) >= min_b:
+        return
+    trim_min = _trim_floor(snapshot, source, section)
+    if index == 1 and trim_min < min_b and len(bullets) == trim_min:
+        if section == "experiences" or _exp1_unlocks_project_trim(snapshot, *exp1):
+            return  # a trim slot, in the server's order: 2nd experience first, then 2nd project
+        _err(errors, path, "trim_order",
+             "The 2nd project may only lose a bullet after the 2nd experience has lost its last bullet. Trim "
+             f"experiences[1] first (it keeps {_trim_floor(snapshot, exp1[1], 'experiences')}), or write "
+             f"{min_b} bullets here.")
+        return
+    _err(errors, path, "too_few_bullets", f"Write at least {min_b} bullets here (got {len(bullets)}).")
 
 
 def normalize_draft(snapshot: dict, raw: Any) -> tuple[dict | None, list[dict]]:
@@ -926,6 +958,7 @@ def normalize_draft(snapshot: dict, raw: Any) -> tuple[dict | None, list[dict]]:
         _err(errors, "experiences", "bad_type", "experiences must be a list.")
         raw_exps = []
     seen_ids: set[str] = set()
+    exp1: tuple[list | None, dict | None] = (None, None)
     for i, item in enumerate(raw_exps):
         path = f"experiences[{i}]"
         if not isinstance(item, dict):
@@ -944,7 +977,9 @@ def normalize_draft(snapshot: dict, raw: Any) -> tuple[dict | None, list[dict]]:
             _wraps_above(req["bullet_visible_chars"]))
         if bullets is None:
             continue
-        _check_bullets(snapshot, bullets, f"{path}.bullet_points", "experiences", exp_by_id[sid], errors)
+        _check_bullets(snapshot, bullets, f"{path}.bullet_points", "experiences", exp_by_id[sid], errors, i)
+        if i == 1:
+            exp1 = (bullets, exp_by_id[sid])
         exps.append({"source_id": sid, "bullet_points": bullets})
     if len(raw_exps) != req["experiences"]:
         _err(errors, "experiences", "wrong_count",
@@ -986,7 +1021,7 @@ def normalize_draft(snapshot: dict, raw: Any) -> tuple[dict | None, list[dict]]:
             _wraps_above(req["bullet_visible_chars"]))
         if bullets is None:
             continue
-        _check_bullets(snapshot, bullets, f"{path}.bullet_points", "projects", source, errors)
+        _check_bullets(snapshot, bullets, f"{path}.bullet_points", "projects", source, errors, i, exp1)
         techs = item.get("technologies")
         if techs is not None and not isinstance(techs, (list, str)):
             _err(errors, f"{path}.technologies", "bad_type", "technologies must be a list of strings.")
@@ -2180,17 +2215,25 @@ def _overflow_issue(snapshot: dict, draft: dict, m: dict) -> dict:
             text = _text_at(draft, path) or ""
             cuts.append(_rewrite_cut(path, text, int(cpl * 1.9), n_lines - 2))
             rewritten.add(path)
-    # 2. removable bullets (beyond the per-entry minimum), last bullets first
+    # 2. trim slots only, in the server's order: last bullet of experiences[1], then of projects[1]
     exp_by_id = {e["source_id"]: e for e in snapshot.get("experiences") or []}
     proj_by_id = {p["source_id"]: p for p in snapshot.get("projects") or []}
+    exp_ready = False  # experiences[1] is already trimmed, or cannot be: only then is a project trim in order
     for section, by_id in (("experiences", exp_by_id), ("projects", proj_by_id)):
-        for i, e in enumerate(draft.get(section) or []):
-            bullets = e.get("bullet_points") or []
-            floor = _min_bullets(snapshot, by_id.get(e.get("source_id")), section)
-            for j in range(len(bullets) - 1, max(floor, 1) - 1, -1):
-                path = f"{section}[{i}].bullet_points[{j}]"
-                if path not in rewritten:
-                    cuts.append({"op": "remove", "path": path, "saves_lines": measured.get(path) or 2})
+        entries = draft.get(section) or []
+        if len(entries) < 2:
+            exp_ready = exp_ready or section == "experiences"
+            continue
+        e = entries[1]
+        source = by_id.get(e.get("source_id"))
+        n = len(e.get("bullet_points") or [])
+        floor_t = _trim_floor(snapshot, source, section)
+        if section == "experiences":
+            exp_ready = n <= floor_t or floor_t >= _min_bullets(snapshot, source, section)
+        if n > floor_t and n > 1 and (section == "experiences" or exp_ready):
+            path = f"{section}[1].bullet_points[{n - 1}]"
+            if path not in rewritten:
+                cuts.append({"op": "remove", "path": path, "saves_lines": measured.get(path) or 2})
     # 3. extracurriculars beyond the first
     extras = draft.get("extracurriculars") or []
     for i in range(len(extras) - 1, 0, -1):
@@ -2345,7 +2388,14 @@ def _underfill_issue(snapshot: dict, draft: dict, m: dict, submissions: int, mod
                     continue  # nothing unused in the source: a new bullet would be padding
                 add["from_source"] = material
                 add["placeholder"] = f"new bullet from this entry's unused source points, about {two_lo}-{two_hi} visible characters"
+            source = {x["source_id"]: x for x in snapshot.get(section) or []}.get(e.get("source_id"))
+            add["_trimmed"] = i == 1 and len(e.get("bullet_points") or []) < _min_bullets(snapshot, source, section)
             new_bullets.append(add)
+    # re-adding a trimmed slot comes first. Undo the trim order (2nd project, then 2nd experience): with both
+    # trimmed only the project is offered, so each suggestion alone leaves a valid draft.
+    if any(a["_trimmed"] and a["path"].startswith("projects") for a in new_bullets):
+        new_bullets = [a for a in new_bullets if not (a["_trimmed"] and a["path"].startswith("experiences"))]
+    new_bullets.sort(key=lambda a: (not a.pop("_trimmed"), not a["path"].startswith("projects")))
     used = {x["source_id"] for x in draft.get("extracurriculars") or []}
     room = req["extracurriculars_max"] - len(used)
     extras: list[dict] = []
