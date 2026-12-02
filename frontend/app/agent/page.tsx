@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { ConnectClient } from "./ConnectClient"
 
-export const metadata: Metadata = {
-  title: "Agent",
+export const metadata: Metadata = pageMetadata({
+  title: "MCP Resume Builder for Claude Code, Codex and AI Agents",
   description:
-    "Connect Résumer to an AI agent to build, tailor, and export résumés from your profile.",
-}
+    "Connect Résumer to Claude Code, Codex, OpenCode or another MCP-capable AI agent. Your agent checks your profile, tailors a resume to each job description and exports an ATS-safe PDF.",
+  path: "/agent",
+})
 
 export default function ConnectPage() {
   const mcpUrl =

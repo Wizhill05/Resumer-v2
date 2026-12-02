@@ -13,7 +13,7 @@ export function Footer({ variant = "simple" }: FooterProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-black/10 dark:border-zinc-800/80">
             <div className="space-y-1">
               <Link
-                href="/dashboard"
+                href="/"
                 className="text-lg font-black tracking-tight text-[var(--fluid-ink)] hover:opacity-80 transition-opacity dark:text-white"
               >
                 R<span className="normal-case">é</span>SUMER
@@ -101,7 +101,7 @@ export function Footer({ variant = "simple" }: FooterProps) {
               href="/try"
               className="inline-flex items-center gap-1 text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
             >
-              <span>Guest Mode</span>
+              <span>Free resume builder</span>
               <ArrowUpRight size={14} />
             </Link>
             <Link

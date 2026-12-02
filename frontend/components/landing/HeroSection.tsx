@@ -56,6 +56,9 @@ export function HeroSection() {
       {/* Login and guest actions with agent compatibility link */}
       <div className="relative z-20 mt-auto flex flex-col items-center justify-end px-4 pb-6 sm:px-5 sm:pb-10 md:pb-14">
         <div className="hero-sub-elements flex flex-col items-center gap-4 sm:gap-6">
+          <h1 className="max-w-[20rem] text-balance text-center text-[13px] font-semibold leading-snug text-[var(--fluid-ink-soft)] sm:max-w-none sm:text-base dark:text-[#fff2ef]/90">
+            Free AI resume builder. Create a résumé tailored to every job.
+          </h1>
           <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:gap-4">
             <LoginModal
               triggerClassName={heroAction}
@@ -67,7 +70,7 @@ export function HeroSection() {
               href="/try"
               className={heroAction}
             >
-              <span>Continue as Guest!</span>
+              <span>Create a resume free</span>
               <ArrowUpRight
                 size={14}
                 className="hidden transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block"

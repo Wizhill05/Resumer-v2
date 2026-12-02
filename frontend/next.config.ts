@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { NOINDEX_PREFIXES } from "./lib/seo";
 
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 const posthogAssets = posthogHost.replace("://us.i.", "://us-assets.i.").replace("://eu.i.", "://eu-assets.i.");
@@ -21,6 +22,11 @@ const nextConfig: NextConfig = {
         source: "/connect/own-model",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // Signed-in, support and token pages never belong in search results.
+      ...NOINDEX_PREFIXES.flatMap((prefix) => [
+        { source: prefix, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+        { source: `${prefix}/:path*`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      ]),
     ];
   },
   async rewrites() {

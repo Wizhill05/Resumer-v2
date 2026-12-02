@@ -9,8 +9,11 @@ export function CalligraphyTitle({ className }: CalligraphyTitleProps) {
   const maskId = `calligraphy-mask-${rawId.replace(/[:]/g, "")}`
 
   return (
-    <h1
+    // Decorative hand-lettered tagline. The page's real <h1> is plain text in
+    // HeroSection, so search engines and screen readers get readable words.
+    <div
       className={className}
+      role="img"
       aria-label="Résumés Made Easy!"
     >
       <svg
@@ -67,6 +70,6 @@ export function CalligraphyTitle({ className }: CalligraphyTitleProps) {
 <path d="M 907.95 121.6 L 906.69 122.65 L 905.42 123.7 L 904.85 124.75 L 905.42 126.03 L 906.68 127.31 L 907.95 127.9 L 909.25 127.32 L 910.55 126.04 L 911.15 124.75 L 910.56 123.7 L 909.25 122.65 L 907.95 121.6" fill="none" stroke="currentColor" strokeWidth="7.2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="30.5 30.5" strokeDashoffset="31"><animate attributeName="stroke-dashoffset" values="30.5;12.2" keyTimes="0;1" calcMode="spline" keySplines="0.3333 0.6667 0.6667 1" dur="0.0131s" begin="2.8753s" fill="freeze" /></path>
         </g>
       </svg>
-    </h1>
+    </div>
   )
 }

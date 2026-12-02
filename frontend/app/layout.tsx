@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-
-const siteUrl = "https://resumer.buzz";
+import { HOME_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -11,13 +10,13 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Résumer | ATS Résumé Builder",
-    template: "%s | Résumer",
+    default: `${SITE_NAME} | AI Resume Builder`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Build ATS-friendly, job-focused résumés from messy job descriptions and export polished PDF drafts faster.",
+  description: HOME_DESCRIPTION,
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -26,8 +25,11 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-icon.png",
   },
-  alternates: {
-    canonical: "/",
+  // No `alternates.canonical` here: it would be inherited by every route and
+  // tell Google they are all duplicates of the homepage. Pages set their own
+  // through `pageMetadata()` in lib/seo.ts.
+  verification: {
+    google: "LRP3wTDPcCZOBrAHi71xDvdG0qlvlE4kHuikxB7AKIk",
   },
   robots: {
     index: true,
@@ -41,28 +43,12 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Résumer | ATS Résumé Builder",
-    description:
-      "Build ATS-friendly, job-focused résumés from job descriptions and export polished PDF drafts faster.",
-    url: siteUrl,
-    siteName: "Résumer",
-    images: [
-      {
-        url: "/resumer-icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "Résumer Logo",
-      },
-    ],
+    siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Résumer | ATS Résumé Builder",
-    description:
-      "Build ATS-friendly, job-focused résumés from job descriptions and export polished PDF drafts faster.",
-    images: ["/resumer-icon-512.png"],
   },
 };
 

@@ -437,10 +437,15 @@
   .hero-sub-elements > * {
     animation: fluid-copy-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  /* The text h1 rises right away (it is the page's LCP text); the actions
+     wait for the calligraphy to finish drawing. */
   .hero-sub-elements > *:nth-child(1) {
-    animation-delay: 2.35s;
+    animation-delay: 0.15s;
   }
   .hero-sub-elements > *:nth-child(2) {
+    animation-delay: 2.35s;
+  }
+  .hero-sub-elements > *:nth-child(3) {
     animation-delay: 2.55s;
   }
 
