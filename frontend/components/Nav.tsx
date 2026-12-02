@@ -274,7 +274,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
           <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white/80 dark:bg-zinc-900/80 backdrop-blur">
             <button
               type="button"
-              onClick={() => handleNavigate("/dashboard")}
+              onClick={() => handleNavigate(isSignedIn ? "/dashboard" : "/")}
               className="text-base font-black tracking-tight text-[var(--fluid-ink)] transition-transform active:scale-95 cursor-pointer"
             >
               R<span className="normal-case">é</span>SUMER

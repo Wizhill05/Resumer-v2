@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 import { TryCta } from "@/components/seo/TryCta"
-import { SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
+import { ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
 
 const PATH = "/resume-templates"
 
@@ -25,10 +25,11 @@ const TEMPLATES = [
     summary:
       "A serif layout in Computer Modern, the typeface of LaTeX résumés, with your name and title on the left and an icon contact row on the right.",
     bestFor: "Students, new grads and engineers who want the familiar academic look.",
+    cta: "Build a resume with Personal Classic",
     details: [
       "Single column with ruled section headings",
       "Education and skills near the top by default",
-      "Links for email, LinkedIn, GitHub and portfolio",
+      "Email, phone, LinkedIn and GitHub in the header, plus project links",
       "Used by guest mode, no account needed",
     ],
   },
@@ -37,8 +38,9 @@ const TEMPLATES = [
     name: "Professional Sans",
     image: "/images/templates/professional-sans-sample.webp",
     summary:
-      "A compact Arial layout with a centered contact header. It fits more bullet points on the page without looking crowded.",
+      "A clean Arial layout with a centered contact header and wider margins. Experience comes first, so a long work history leads the page.",
     bestFor: "Experienced candidates whose work history should lead the page.",
+    cta: "Start free, then sign in to switch to it",
     details: [
       "Single column, A4, Arial throughout",
       "Experience first, then projects, skills and education",
@@ -60,6 +62,7 @@ const ATS_RULES = [
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
+    ORGANIZATION_NODE,
     {
       "@type": "CollectionPage",
       "@id": `${SITE_URL}${PATH}#page`,
@@ -73,6 +76,7 @@ const structuredData = {
           position: i + 1,
           item: {
             "@type": "CreativeWork",
+            url: `${SITE_URL}${PATH}#${t.id}`,
             name: `${t.name} resume template`,
             description: t.summary,
             image: `${SITE_URL}${t.image}`,
@@ -135,7 +139,7 @@ export default function ResumeTemplatesPage() {
                     href="/try"
                     className="inline-flex items-center rounded-[4px] border border-line-strong bg-paper/70 px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-paper"
                   >
-                    Build a resume with {t.name}
+                    {t.cta}
                   </Link>
                 </div>
               </div>

@@ -10,7 +10,7 @@ import { StoryClosing } from "@/components/landing/StoryClosing"
 import { Footer } from "@/components/Footer"
 import { FaqSection, HOME_FAQS } from "@/components/landing/FaqSection"
 import type { Metadata } from "next"
-import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
+import { HOME_DESCRIPTION, HOME_TITLE, ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = pageMetadata({
   title: `${HOME_TITLE} | ${SITE_NAME}`,
@@ -22,15 +22,7 @@ export const metadata: Metadata = pageMetadata({
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-      alternateName: ["Resumer", "resumer.buzz"],
-      url: SITE_URL,
-      logo: `${SITE_URL}/resumer-icon-512.png`,
-      sameAs: ["https://github.com/Wizhill05/Resumer-v2"],
-    },
+    ORGANIZATION_NODE,
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,

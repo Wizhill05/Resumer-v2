@@ -4,7 +4,7 @@ import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 import { TryCta } from "@/components/seo/TryCta"
-import { SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
+import { ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
 
 const PATH = "/tailor-resume-to-job-description"
 const TITLE = "How to Tailor Your Resume to a Job Description"
@@ -13,7 +13,7 @@ const DESCRIPTION =
 const PUBLISHED = "2026-12-02"
 const UPDATED = "2026-12-02"
 
-export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH })
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, type: "article" })
 
 const SECTIONS = [
   { id: "what-it-means", label: "What it means to tailor a resume" },
@@ -51,6 +51,7 @@ const FAQS = [
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
+    ORGANIZATION_NODE,
     {
       "@type": "Article",
       "@id": `${SITE_URL}${PATH}#article`,
@@ -62,7 +63,7 @@ const structuredData = {
       dateModified: UPDATED,
       image: `${SITE_URL}/opengraph-image`,
       inLanguage: "en",
-      author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+      author: { "@id": `${SITE_URL}/#organization` },
       publisher: { "@id": `${SITE_URL}/#organization` },
       isPartOf: { "@id": `${SITE_URL}/#website` },
     },

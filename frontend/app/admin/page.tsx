@@ -11,7 +11,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="min-h-screen flex flex-col bg-[#fbfbf3] dark:bg-zinc-900 text-black dark:text-white">
-      <Nav />
+      <Nav signedIn />
       <div className="flex-1 flex flex-col">
         <AdminClient initialTab={parseAdminTab(tab)} />
       </div>

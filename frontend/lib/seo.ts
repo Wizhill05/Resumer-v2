@@ -29,6 +29,18 @@ export const CRAWL_BLOCKED_PREFIXES = [
 // the support inbox, which must stay crawlable so Google can see the noindex.
 export const NOINDEX_PREFIXES = [...CRAWL_BLOCKED_PREFIXES, "/support", "/connect/own-model"] as const
 
+// Shared JSON-LD node. Pages that reference `${SITE_URL}/#organization` include
+// it in their own @graph so each page validates on its own.
+export const ORGANIZATION_NODE = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  alternateName: ["Resumer", "resumer.buzz"],
+  url: SITE_URL,
+  logo: `${SITE_URL}/resumer-icon-512.png`,
+  sameAs: ["https://github.com/Wizhill05/Resumer-v2"],
+}
+
 export function jsonLd(data: unknown) {
   // Escape "<" so résumé text can never close the script tag early.
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") }
@@ -41,6 +53,8 @@ interface PageSeo {
   /** Path starting with "/", used for the canonical URL and og:url. */
   path: string
   absoluteTitle?: boolean
+  /** og:type; guides are "article". */
+  type?: "website" | "article"
 }
 
 /**
@@ -57,7 +71,7 @@ const SHARE_IMAGE = {
   alt: "Résumer: free AI resume builder that tailors your résumé to every job",
 }
 
-export function pageMetadata({ title, description, path, absoluteTitle }: PageSeo): Metadata {
+export function pageMetadata({ title, description, path, absoluteTitle, type = "website" }: PageSeo): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -69,7 +83,7 @@ export function pageMetadata({ title, description, path, absoluteTitle }: PageSe
       url: path,
       siteName: SITE_NAME,
       locale: "en_US",
-      type: "website",
+      type,
       images: [SHARE_IMAGE],
     },
     twitter: {
