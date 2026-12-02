@@ -8,6 +8,60 @@ import { StoryTransformation } from "@/components/landing/StoryTransformation"
 import { AgentSection } from "@/components/landing/AgentSection"
 import { StoryClosing } from "@/components/landing/StoryClosing"
 import { Footer } from "@/components/Footer"
+import { FaqSection, HOME_FAQS } from "@/components/landing/FaqSection"
+import type { Metadata } from "next"
+import { HOME_DESCRIPTION, HOME_TITLE, ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = pageMetadata({
+  title: `${HOME_TITLE} | ${SITE_NAME}`,
+  absoluteTitle: true,
+  description: HOME_DESCRIPTION,
+  path: "/",
+})
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    ORGANIZATION_NODE,
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: "Resumer",
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: `${SITE_NAME} AI Resume Builder`,
+      url: SITE_URL,
+      description: HOME_DESCRIPTION,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Tailors your resume to a job description",
+        "ATS-friendly one-page PDF export",
+        "Import an existing resume PDF",
+        "Free guest mode with no sign-up",
+        "MCP server for AI coding agents",
+      ],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: HOME_FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      })),
+    },
+  ],
+}
 
 export default async function Home() {
   const session = await auth()
@@ -18,6 +72,7 @@ export default async function Home() {
 
   return (
     <main className="relative flex min-h-screen flex-1 flex-col overflow-x-clip bg-white text-[var(--fluid-ink)] dark:bg-[#18181b]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <AuthErrorBanner />
       <HeroSection />
       <div id="how-it-works" className="scroll-mt-16">
@@ -32,6 +87,7 @@ export default async function Home() {
         </div>
       </section>
       <AgentSection />
+      <FaqSection />
       <StoryClosing />
       <Footer variant="landing" />
     </main>

@@ -1,6 +1,15 @@
+import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
+
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  description:
+    "What Résumer stores to build your résumés, how long guest drafts and PDFs are kept, and what it never does with your data.",
+  path: "/privacy",
+})
 
 export default function PrivacyPage() {
   return (

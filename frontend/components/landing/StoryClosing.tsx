@@ -24,7 +24,7 @@ export function StoryClosing() {
             Login via Google / GitHub
           </LoginModal>
           <Link href="/try" className={subtleButton}>
-            <span>Continue as Guest!</span>
+            <span>Create a resume free</span>
             <ArrowUpRight
               size={14}
               className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
