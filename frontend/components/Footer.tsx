@@ -25,6 +25,24 @@ export function Footer({ variant = "simple" }: FooterProps) {
 
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 text-xs font-mono font-bold uppercase tracking-wider">
               <Link
+                href="/try"
+                className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+              >
+                Free resume builder
+              </Link>
+              <Link
+                href="/resume-templates"
+                className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+              >
+                Templates
+              </Link>
+              <Link
+                href="/tailor-resume-to-job-description"
+                className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+              >
+                Tailoring guide
+              </Link>
+              <Link
                 href="/agent"
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
@@ -91,6 +109,18 @@ export function Footer({ variant = "simple" }: FooterProps) {
 
           {/* Right: Minimal Navigation */}
           <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-mono font-bold uppercase tracking-wider">
+            <Link
+              href="/resume-templates"
+              className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+            >
+              Templates
+            </Link>
+            <Link
+              href="/tailor-resume-to-job-description"
+              className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+            >
+              Tailoring guide
+            </Link>
             <Link
               href="/agent"
               className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"

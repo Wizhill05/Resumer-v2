@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
-import { Menu, X, Sun, Moon, LayoutDashboard, FilePlus2, User, History, LifeBuoy, ChevronRight, Settings } from "lucide-react"
+import { Menu, X, Sun, Moon, LayoutDashboard, FilePlus2, User, History, LifeBuoy, ChevronRight, Settings, LayoutTemplate, BookOpen, Bot } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useSession } from "next-auth/react"
 import { useGenerationStats } from "@/components/useGenerationStats"
@@ -78,6 +78,16 @@ const defaultLinks = [
   { href: "/support", label: "Support", icon: LifeBuoy },
 ]
 
+// Signed-out visitors on public pages (agent, privacy, templates, guides) get
+// links they can actually open; the app links above redirect them to "/".
+const publicLinks = [
+  { href: "/try", label: "Free resume builder", icon: FilePlus2 },
+  { href: "/resume-templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/tailor-resume-to-job-description", label: "Tailoring guide", icon: BookOpen },
+  { href: "/agent", label: "Agent", icon: Bot },
+  { href: "/support", label: "Support", icon: LifeBuoy },
+]
+
 function AccountStatsLine() {
   const { data: stats } = useGenerationStats()
   if (!stats) return null
@@ -122,8 +132,11 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
     ? accountUser.name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")
     : (accountUser?.email?.trim()[0]?.toUpperCase() ?? "?")
 
-  // Main navbar links - Admin lives in the AccountMenu dropdown only.
-  const links = defaultLinks
+  // Main navbar links - Admin lives in the AccountMenu dropdown only. The server
+  // and the first client render agree (status is "loading" on both), so this
+  // only switches to the app links after the session resolves.
+  const isSignedIn = signedIn || sessionStatus === "authenticated"
+  const links = isSignedIn ? defaultLinks : publicLinks
 
   useEffect(() => {
     setMounted(true)
@@ -187,7 +200,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
       <nav className="sticky top-0 z-50 px-0 pointer-events-none md:top-4 md:px-6">
         <div className="pointer-events-auto mx-auto flex h-11 max-w-6xl items-center justify-between border-b border-black/10 bg-white/70 px-4 backdrop-blur-xl md:border md:border-black/10 md:shadow-[0_18px_50px_-24px_rgba(74,32,4,0.55)] dark:border-white/10 dark:bg-black/60 md:dark:bg-black/60">
           <Link
-            href="/dashboard"
+            href={isSignedIn ? "/dashboard" : "/"}
             className="text-base font-black tracking-tight text-[var(--fluid-ink)] hover:opacity-80 transition-opacity md:text-lg"
           >
             R<span className="normal-case">é</span>SUMER

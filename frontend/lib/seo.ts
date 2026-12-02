@@ -5,7 +5,7 @@ export const SITE_NAME = "Résumer"
 
 export const HOME_TITLE = "Free AI Resume Builder: Create a Resume for Any Job"
 export const HOME_DESCRIPTION =
-  "Create a resume tailored to the job you want. Paste your experience and the job description, and Résumer writes a one-page, ATS-friendly PDF. Free, no sign-up needed."
+  "Create a resume tailored to the job you want. Paste your experience and the job post, and Résumer writes a one-page, ATS-friendly PDF. Free, no sign-up."
 
 // Signed-in app routes (anonymous visitors are redirected away) and endpoints.
 // Disallowed in robots.txt so crawlers don't spend time on them. Don't add a

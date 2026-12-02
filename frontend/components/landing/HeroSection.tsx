@@ -37,7 +37,7 @@ export function HeroSection() {
               href="/try"
               className="inline-flex items-center gap-1 text-[var(--fluid-ink)]/80 transition-colors hover:text-[var(--fluid-ink)]"
             >
-              Guest Mode
+              Try free
               <ArrowUpRight size={13} />
             </Link>
             <div className="h-3.5 w-px bg-[var(--fluid-ink)]/20" aria-hidden="true" />

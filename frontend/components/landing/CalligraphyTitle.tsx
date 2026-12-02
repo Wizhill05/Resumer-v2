@@ -22,8 +22,7 @@ export function CalligraphyTitle({ className }: CalligraphyTitleProps) {
         xmlns="http://www.w3.org/2000/svg"
         className="hero-calligraphy-svg w-full select-none text-[var(--fluid-ink-brown)] dark:text-[var(--fluid-ink)]"
         aria-hidden="true"
-        role="img"
-      >
+              >
         <defs>
           <mask
             id={maskId}

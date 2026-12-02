@@ -9,9 +9,9 @@ import { auth } from "@/lib/auth"
 import { FluidField } from "@/components/landing/FluidField"
 
 export const metadata: Metadata = pageMetadata({
-  title: "Free Resume Builder, No Sign-Up: Create an ATS Resume PDF",
+  title: "Free Resume Builder, No Sign-Up: ATS Resume PDF",
   description:
-    "Build a tailored, ATS-friendly resume in your browser. Import an old résumé PDF or type your experience, paste the job description, and download a one-page PDF. 5 free résumés a day.",
+    "Build a tailored, ATS-friendly resume in your browser. Import an old PDF or type your experience, paste the job post, get a one-page PDF. 5 free a day.",
   path: "/try",
 })
 

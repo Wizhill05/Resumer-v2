@@ -6,12 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: CRAWL_BLOCKED_PREFIXES.map((prefix) => `${prefix}/`).concat(
-        // Also match the bare path (e.g. "/dashboard" without a trailing slash).
-        CRAWL_BLOCKED_PREFIXES.map((prefix) => `${prefix}$`),
-      ),
+      // A bare prefix also blocks "/prefix/..." and "/prefix?...".
+      disallow: [...CRAWL_BLOCKED_PREFIXES],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   }
 }

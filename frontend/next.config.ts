@@ -23,10 +23,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       // Signed-in, support and token pages never belong in search results.
-      ...NOINDEX_PREFIXES.flatMap((prefix) => [
-        { source: prefix, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-        { source: `${prefix}/:path*`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-      ]),
+      // `${prefix}/:path*` also matches the bare prefix.
+      ...NOINDEX_PREFIXES.map((prefix) => ({
+        source: `${prefix}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })),
     ];
   },
   async rewrites() {

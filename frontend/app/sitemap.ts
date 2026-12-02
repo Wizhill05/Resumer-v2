@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }> = [
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/try", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/resume-templates", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/tailor-resume-to-job-description", priority: 0.8, changeFrequency: "monthly" },
     { path: "/agent", priority: 0.7, changeFrequency: "monthly" },
     { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
   ]

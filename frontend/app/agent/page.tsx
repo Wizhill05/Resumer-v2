@@ -5,9 +5,9 @@ import { Footer } from "@/components/Footer"
 import { ConnectClient } from "./ConnectClient"
 
 export const metadata: Metadata = pageMetadata({
-  title: "MCP Resume Builder for Claude Code, Codex and AI Agents",
+  title: "MCP Resume Builder for Claude Code and AI Agents",
   description:
-    "Connect Résumer to Claude Code, Codex, OpenCode or another MCP-capable AI agent. Your agent checks your profile, tailors a resume to each job description and exports an ATS-safe PDF.",
+    "Connect Claude Code, Codex or any MCP agent to Résumer. It reads your profile, tailors a resume to each job description and exports an ATS-safe PDF.",
   path: "/agent",
 })
 

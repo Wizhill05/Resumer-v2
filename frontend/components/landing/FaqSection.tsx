@@ -26,10 +26,12 @@ export const HOME_FAQS: Faq[] = [
   {
     q: "Can it tailor my resume to a specific job description?",
     a: "That's the main thing it does. Paste the job post and Résumer chooses which experience and projects to show, rewrites your bullet points with the job's keywords and quantified results, and fits everything on one page. It works only from the background you give it.",
+    link: { href: "/tailor-resume-to-job-description", label: "How to tailor a resume to a job description" },
   },
   {
     q: "Which resume templates can I use?",
-    a: "Two single-column, ATS-safe layouts: Personal Classic, a serif design with an icon contact row, and Professional Sans, a clean sans-serif design. Both are built to fit on one page.",
+    a: "Two single-column, ATS-safe layouts: Personal Classic, a serif design with an icon contact row, and Professional Sans, a compact Arial design with a centered header. Guest mode uses Personal Classic; sign in to switch templates and reorder sections. Both fit on one page.",
+    link: { href: "/resume-templates", label: "See both resume templates" },
   },
   {
     q: "Can my AI agent build résumés for me?",
