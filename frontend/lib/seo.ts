@@ -3,7 +3,9 @@ import type { Metadata } from "next"
 export const SITE_URL = "https://resumer.buzz"
 export const SITE_NAME = "Résumer"
 
-export const HOME_TITLE = "Free AI Resume Builder: Create a Resume for Any Job"
+// Brand first, in the unaccented spelling people type into search ("resumer").
+// The homepage uses it as an absolute title, so there's no " | Résumer" suffix.
+export const HOME_TITLE = "Resumer: Free AI Resume Builder for Any Job"
 export const HOME_DESCRIPTION =
   "Create a resume tailored to the job you want. Paste your experience and the job post, and Résumer writes a one-page, ATS-friendly PDF. Free, no sign-up."
 
@@ -39,6 +41,17 @@ export const ORGANIZATION_NODE = {
   url: SITE_URL,
   logo: `${SITE_URL}/resumer-icon-512.png`,
   sameAs: ["https://github.com/Wizhill05/Resumer-v2"],
+  founder: {
+    "@type": "Person",
+    name: "Aryan Singh",
+    url: "https://aryansingh.space",
+    sameAs: [
+      "https://github.com/Wizhill05",
+      "https://linkedin.com/in/justaryansingh",
+      "https://x.com/just_aryansingh",
+      "https://wizhill.me",
+    ],
+  },
 }
 
 export function jsonLd(data: unknown) {

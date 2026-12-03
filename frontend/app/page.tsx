@@ -13,7 +13,7 @@ import type { Metadata } from "next"
 import { HOME_DESCRIPTION, HOME_TITLE, ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = pageMetadata({
-  title: `${HOME_TITLE} | ${SITE_NAME}`,
+  title: HOME_TITLE,
   absoluteTitle: true,
   description: HOME_DESCRIPTION,
   path: "/",
