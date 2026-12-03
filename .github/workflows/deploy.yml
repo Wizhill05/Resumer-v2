@@ -48,4 +48,6 @@ jobs:
           push: false
           tags: resumer-${{ matrix.service.name }}:ci
           cache-from: type=gha,scope=${{ matrix.service.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
+          # ignore-error: a read-only cache token (e.g. a run on an already-merged PR)
+          # must not fail a build that compiled fine.
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }},ignore-error=true
