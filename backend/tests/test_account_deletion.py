@@ -30,7 +30,6 @@ def _jsonb_sqlite(type_, compiler, **kw):
 
 from src.core.config import settings
 from src.core.database import get_db
-from src.core.oauth import create_oauth_access_token
 from src.core.security import hash_password
 from src.main import app
 from src.models.generation import Generation, ReportAttachment, SupportReport, UserCreditOverride, UserRateLimit
@@ -86,9 +85,6 @@ async def async_db(monkeypatch):
     async with engine.begin() as conn:
         await conn.run_sync(lambda c: Base.metadata.create_all(c, tables=TABLES))
     session_maker = async_sessionmaker(engine, expire_on_commit=False)
-    import src.mcp.server
-
-    monkeypatch.setattr(src.mcp.server, "AsyncSessionLocal", session_maker)
     async with session_maker() as session:
         yield session
     await engine.dispose()
@@ -106,7 +102,11 @@ async def client(async_db: AsyncSession):
 
 
 def bearer(user: User) -> dict:
-    token = jose_jwt.encode({"sub": str(user.id), "email": user.email}, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    token = jose_jwt.encode(
+        {"sub": str(user.id), "email": user.email, "provider": user.provider or "credentials"},
+        settings.JWT_SECRET,
+        algorithm=settings.JWT_ALGORITHM,
+    )
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -371,47 +371,6 @@ async def test_purge_user_ignores_accounts_that_are_not_due(async_db):
     user = await make_user(async_db, deletion_scheduled_for=future(1))
     assert await account_deletion.purge_user(async_db, user.id) is False
     assert await user_exists(async_db, user.id)
-
-
-# ── Other entry points ────────────────────────────────────────────────────────
-
-
-async def _mcp_initialize(client, token):
-    from src.mcp.server import mcp_server
-
-    mcp_server.session_manager._has_started = False
-    async with mcp_server.session_manager.run():
-        return await client.post(
-            "/mcp",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
-            },
-            json={
-                "jsonrpc": "2.0",
-                "method": "initialize",
-                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}},
-                "id": 1,
-            },
-        )
-
-
-async def test_mcp_rejects_pending_account(client, async_db):
-    user = await make_user(async_db, deletion_scheduled_for=future(3))
-    token, _ = create_oauth_access_token(user_id=user.id, email=user.email, scope="profile:read", client_id="c")
-    res = await _mcp_initialize(client, token)
-    assert res.status_code == 401
-    assert "scheduled for deletion" in res.json()["message"]
-
-
-async def test_mcp_token_for_deleted_account_does_not_recreate_it(client, async_db):
-    token, _ = create_oauth_access_token(
-        user_id=uuid.uuid4(), email="gone@example.com", scope="profile:read", client_id="c"
-    )
-    res = await _mcp_initialize(client, token)
-    assert res.status_code == 401
-    assert (await async_db.execute(select(User.id).where(User.email == "gone@example.com"))).first() is None
 
 
 # ── External cleanup after the purge (PostHog, GitHub) ────────────────────────

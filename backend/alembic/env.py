@@ -28,6 +28,10 @@ from src.models.oauth import (  # noqa: F401
     OAuthAuthorizationCode,
     OAuthRefreshToken,
 )
+from src.models.cli_auth import (  # noqa: F401
+    CliDeviceCode,
+    CliToken,
+)
 from src.core.config import settings
 
 config = context.config

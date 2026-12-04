@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.auth import get_current_user
+from src.core.auth import get_web_session_user
 from src.core.database import get_db
 from src.core.notify import send_account_deletion_scheduled_email
 from src.models.user import User
@@ -33,14 +33,14 @@ class DeletionScheduledResponse(BaseModel):
 
 
 @router.get("/deletion", response_model=DeletionStatusResponse)
-async def get_deletion_status(user: User = Depends(get_current_user)):
+async def get_deletion_status(user: User = Depends(get_web_session_user)):
     return DeletionStatusResponse(restored_at=user.deletion_restored_at)
 
 
 @router.post("/deletion", response_model=DeletionScheduledResponse)
 async def request_account_deletion(
     payload: DeletionRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_web_session_user),
     db: AsyncSession = Depends(get_db),
 ):
     if payload.confirm_email.strip().lower() != (user.email or "").strip().lower():
@@ -55,7 +55,7 @@ async def request_account_deletion(
 
 @router.delete("/deletion/restored-notice")
 async def dismiss_restored_notice(
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_web_session_user),
     db: AsyncSession = Depends(get_db),
 ):
     if user.deletion_restored_at is not None:
