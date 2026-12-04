@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Plus } from "lucide-react"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 
 interface Faq {
   q: string
@@ -35,8 +36,8 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "Can my AI agent build résumés for me?",
-    a: "Yes. Résumer runs an MCP server, so coding agents such as Claude Code, Codex and OpenCode can check your profile, tailor a résumé to a job description and export the PDF without you leaving the terminal.",
-    link: { href: "/agent", label: "Connect your agent" },
+    a: "Yes. Run uvx agent-resumer setup once to install the local stdio MCP server and bundled skills for Claude Code, Codex, Cursor, OpenCode, or Antigravity. Your agent writes drafts using its own model with zero quota, while Résumer enforces 1-page ATS layout and optional cloud sync.",
+    link: { href: AGENTS_SITE_URL, label: "Set up your agent" },
   },
   {
     q: "What happens to my data?",
@@ -77,12 +78,21 @@ export function FaqSection() {
               <div className="pb-6 pr-10 text-sm leading-relaxed text-[var(--fluid-ink-soft)] sm:text-base">
                 <p>{faq.a}</p>
                 {faq.link && (
-                  <Link
-                    href={faq.link.href}
-                    className="mt-3 inline-block font-semibold text-[var(--fluid-ink)] underline underline-offset-4 hover:text-[#ff4e26]"
-                  >
-                    {faq.link.label}
-                  </Link>
+                  faq.link.href.startsWith("http") ? (
+                    <a
+                      href={faq.link.href}
+                      className="mt-3 inline-block font-semibold text-[var(--fluid-ink)] underline underline-offset-4 hover:text-[#ff4e26]"
+                    >
+                      {faq.link.label}
+                    </a>
+                  ) : (
+                    <Link
+                      href={faq.link.href}
+                      className="mt-3 inline-block font-semibold text-[var(--fluid-ink)] underline underline-offset-4 hover:text-[#ff4e26]"
+                    >
+                      {faq.link.label}
+                    </Link>
+                  )
                 )}
               </div>
             </details>

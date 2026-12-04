@@ -22,10 +22,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from resumer_core.layout import (
+    SplitAvailability,
+    find_split,
+    select_viable_split,
+    split_availability,
+)
+from resumer_core.schemas.template import ContentSplit, TemplateManifest
 from src.core.config import settings
 from src.models.profile import Profile
 from src.models.user import User
-from src.schemas.template import ContentSplit, TemplateManifest
 from src.services.content_split import resolve_default_split
 
 def readiness_next_steps(is_ready: bool) -> str:
@@ -223,99 +229,6 @@ def assess_profile(
         usable_experience_count=len(usable_experience_rows),
         gaps=gaps,
     )
-
-
-@dataclass(frozen=True)
-class SplitAvailability:
-    """One allowed split plus how many usable entries it still needs."""
-
-    template_id: str
-    projects: int
-    experience: int
-    label: str
-    additional_projects: int
-    additional_experiences: int
-
-    @property
-    def is_available(self) -> bool:
-        return self.additional_projects == 0 and self.additional_experiences == 0
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "template_id": self.template_id,
-            "projects": self.projects,
-            "experience": self.experience,
-            "label": self.label,
-            "additional_projects": self.additional_projects,
-            "additional_experiences": self.additional_experiences,
-        }
-
-
-def split_availability(
-    template: TemplateManifest,
-    usable_project_count: int,
-    usable_experience_count: int,
-) -> list[SplitAvailability]:
-    """Describe every allowed split for *template* against usable entry counts."""
-    return [
-        SplitAvailability(
-            template_id=template.id,
-            projects=split.projects,
-            experience=split.experience,
-            label=split.label,
-            additional_projects=max(0, split.projects - usable_project_count),
-            additional_experiences=max(0, split.experience - usable_experience_count),
-        )
-        for split in template.allowed_content_splits
-    ]
-
-
-def find_split(
-    availability: Iterable[SplitAvailability],
-    projects: int,
-    experience: int,
-) -> SplitAvailability | None:
-    for split in availability:
-        if split.projects == projects and split.experience == experience:
-            return split
-    return None
-
-
-def select_viable_split(
-    availability: Iterable[SplitAvailability],
-    preferred: ContentSplit | None,
-) -> SplitAvailability | None:
-    """Pick the preferred split when it fits, otherwise the closest viable one.
-
-    Generation and readiness use this same function so an agent that omits
-    ``content_split`` never gets an incompatible default while another allowed
-    split is satisfiable.
-    """
-    availability = list(availability)
-    preferred_availability = None
-    if preferred is not None:
-        preferred_availability = find_split(
-            availability, preferred.projects, preferred.experience
-        )
-        if preferred_availability and preferred_availability.is_available:
-            return preferred_availability
-
-    viable = [split for split in availability if split.is_available]
-    if not viable:
-        return None
-
-    if preferred_availability is not None:
-        return min(
-            viable,
-            key=lambda split: (
-                abs(split.projects - preferred_availability.projects)
-                + abs(split.experience - preferred_availability.experience),
-                -split.projects,
-                -split.experience,
-            ),
-        )
-
-    return max(viable, key=lambda split: (split.projects + split.experience, split.projects))
 
 
 def preferred_split_for(user: User | None, template: TemplateManifest) -> ContentSplit:

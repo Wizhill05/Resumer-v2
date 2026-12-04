@@ -1,25 +1,14 @@
-import type { Metadata } from "next"
-import { pageMetadata } from "@/lib/seo"
-import { Nav } from "@/components/Nav"
-import { Footer } from "@/components/Footer"
-import { ConnectClient } from "./ConnectClient"
+import { headers } from "next/headers"
+import { permanentRedirect, redirect } from "next/navigation"
+import { agentsRedirectTarget, isProductionMainDomain, extractHostname } from "@/lib/agents-routing"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 
-export const metadata: Metadata = pageMetadata({
-  title: "MCP Resume Builder for Claude Code and AI Agents",
-  description:
-    "Connect Claude Code, Codex or any MCP agent to Résumer. It reads your profile, tailors a resume to each job description and exports an ATS-safe PDF.",
-  path: "/agent",
-})
-
-export default function ConnectPage() {
-  const mcpUrl =
-    process.env.NEXT_PUBLIC_MCP_URL || "https://api.resumer.buzz/mcp"
-
-  return (
-    <main className="agent-page flex-1 flex flex-col bg-[#fbfbf3] dark:bg-zinc-900 text-black dark:text-white min-h-screen font-sans">
-      <Nav />
-      <ConnectClient mcpUrl={mcpUrl} />
-      <Footer />
-    </main>
-  )
+export default async function AgentRedirectPage() {
+  const hdrs = await headers()
+  const hostHeader = hdrs.get("x-forwarded-host") || hdrs.get("host")
+  const target = agentsRedirectTarget(hostHeader, AGENTS_SITE_URL)
+  if (isProductionMainDomain(extractHostname(hostHeader))) {
+    permanentRedirect(target)
+  }
+  redirect(target)
 }

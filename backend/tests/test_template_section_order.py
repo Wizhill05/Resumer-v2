@@ -34,14 +34,14 @@ from src.main import app
 from src.models.generation import Generation
 from src.models.user import Base, User
 from src.schemas.template import DEFAULT_SECTION_ORDER, SECTION_IDS
-from src.services.resume_render import build_resume_markdown, render_resume_html
+from resumer_core.render import build_resume_markdown, render_resume_html
 from src.services.template_layout import (
     get_generation_section_order,
     resolve_section_order,
     save_user_template_layout,
     validate_section_order,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -67,8 +67,6 @@ async def db_env(monkeypatch):
 
     app.dependency_overrides[get_db] = override_get_db
     monkeypatch.setattr("src.core.database.AsyncSessionLocal", session_maker)
-    monkeypatch.setattr("src.mcp.server.AsyncSessionLocal", session_maker)
-    monkeypatch.setattr("src.mcp.context.AsyncSessionLocal", session_maker)
     monkeypatch.setattr("src.core.database.get_db", mock_get_db)
     monkeypatch.setattr("src.template_registry.routes.get_db", mock_get_db)
 
@@ -350,7 +348,7 @@ def test_build_resume_markdown_respects_order():
 
 
 def test_pdf_rendering_respects_custom_order():
-    from src.services.resume_render import render_resume_pdf
+    from resumer_core.render import render_resume_pdf
     import pypdfium2 as pdfium
 
     resume_data = {
@@ -515,7 +513,7 @@ async def test_pdf_pages_fallback_propagates_saved_section_order(db_env, monkeyp
         await db.refresh(gen)
         gen_id = str(gen.id)
 
-    import src.services.resume_render as rr_module
+    import resumer_core.render as rr_module
 
     captured_kwargs = []
     real_fit_and_render = rr_module.fit_and_render_pdf
@@ -524,7 +522,7 @@ async def test_pdf_pages_fallback_propagates_saved_section_order(db_env, monkeyp
         captured_kwargs.append(kwargs)
         return real_fit_and_render(*args, **kwargs)
 
-    monkeypatch.setattr("src.services.resume_render.fit_and_render_pdf", spy_fit_and_render)
+    monkeypatch.setattr("resumer_core.render.fit_and_render_pdf", spy_fit_and_render)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         res = await client.get(f"/generate/{gen_id}/pdf-pages", headers=headers)
@@ -572,7 +570,7 @@ async def test_pdf_pages_fallback_legacy_null_order_uses_default(db_env, monkeyp
         await db.refresh(gen)
         gen_id = str(gen.id)
 
-    import src.services.resume_render as rr_module
+    import resumer_core.render as rr_module
 
     captured_kwargs = []
     real_fit_and_render = rr_module.fit_and_render_pdf
@@ -581,7 +579,7 @@ async def test_pdf_pages_fallback_legacy_null_order_uses_default(db_env, monkeyp
         captured_kwargs.append(kwargs)
         return real_fit_and_render(*args, **kwargs)
 
-    monkeypatch.setattr("src.services.resume_render.fit_and_render_pdf", spy_fit_and_render)
+    monkeypatch.setattr("resumer_core.render.fit_and_render_pdf", spy_fit_and_render)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         res = await client.get(f"/generate/{gen_id}/pdf-pages", headers=headers)
@@ -798,7 +796,7 @@ async def test_professional_sans_generation_snapshot(db_env, monkeypatch):
         custom_id = str(gen_custom.id)
         default_id = str(gen_default.id)
 
-    import src.services.resume_render as rr_module
+    import resumer_core.render as rr_module
     captured_kwargs = []
     real_fit_and_render = rr_module.fit_and_render_pdf
 
@@ -806,7 +804,7 @@ async def test_professional_sans_generation_snapshot(db_env, monkeypatch):
         captured_kwargs.append(kwargs)
         return real_fit_and_render(*args, **kwargs)
 
-    monkeypatch.setattr("src.services.resume_render.fit_and_render_pdf", spy_fit_and_render)
+    monkeypatch.setattr("resumer_core.render.fit_and_render_pdf", spy_fit_and_render)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         # Request custom order gen

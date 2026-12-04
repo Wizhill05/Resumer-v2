@@ -29,12 +29,12 @@ from src.pipeline.nodes import (
     orphan_repair_node,
 )
 from src.schemas.pipeline import TailoredProjectBatch
-from src.services.resume_render import (
+from resumer_core.render import (
     build_resume_markdown,
     detect_resume_orphans,
     fit_and_render_pdf,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 logger = logging.getLogger("resumer.retailor")
 
@@ -460,7 +460,7 @@ async def run_background_replace_project(
 
             thumb_bytes: bytes | None = None
             try:
-                from src.services.pdfium import render_thumbnail
+                from resumer_core.pdfium import render_thumbnail
                 thumb_bytes = render_thumbnail(pdf_bytes)
             except Exception as thumb_err:
                 logger.warning(f"Thumbnail generation failed: {thumb_err}")

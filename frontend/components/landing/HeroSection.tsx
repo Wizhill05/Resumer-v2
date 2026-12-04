@@ -6,6 +6,7 @@ import { FluidField } from "@/components/landing/FluidField"
 import { LoginModal } from "@/components/LoginModal"
 import { CalligraphyTitle } from "@/components/landing/CalligraphyTitle"
 import { HeroThemeToggle } from "@/components/landing/HeroThemeToggle"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 
 const subtleButton =
   "group inline-flex items-center justify-center gap-1.5 sm:gap-2 border border-[var(--fluid-ink)]/25 bg-white/40 px-2.5 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm text-[var(--fluid-ink)] backdrop-blur-sm transition-colors hover:border-[var(--fluid-ink)]/50 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fluid-ink)] dark:border-white/25 dark:bg-white/5 dark:text-[var(--fluid-ink)] dark:hover:border-white/50 dark:hover:bg-white/10 dark:focus-visible:outline-white"
@@ -79,13 +80,13 @@ export function HeroSection() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link
-              href="/agent"
+            <a
+              href={AGENTS_SITE_URL}
               className="inline-flex items-center gap-2 text-[11px] font-medium text-[var(--fluid-ink-soft)] dark:text-[#fff2ef]/90 transition-colors hover:text-[var(--fluid-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fluid-ink)] sm:text-sm"
             >
               <span>Connect your agent</span>
               <span aria-hidden="true" className="translate-y-[3px]"><AgentMarks /></span>
-            </Link>
+            </a>
           </div>
         </div>
       </div>

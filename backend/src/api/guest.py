@@ -26,7 +26,7 @@ from src.services.rate_limit import check_rate_limit
 from src.services.resume_import import MAX_FILES, extract_resume_draft, extract_upload_text, merge_drafts
 from src.services.support import verify_turnstile
 from src.services.template_layout import get_generation_section_order
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 from src.services.import_jobs import import_jobs
 
 router = APIRouter(prefix="/guest", tags=["guest"])
@@ -583,7 +583,7 @@ async def preview_guest_generation(
 
     from src.core.config import settings
 
-    from src.services.resume_render import safe_url_fetcher
+    from resumer_core.render import safe_url_fetcher
 
     pdf_bytes = HTML(
         string=html_rendered, base_url=str(settings.TEMPLATES_DIR / gen.template_id), url_fetcher=safe_url_fetcher

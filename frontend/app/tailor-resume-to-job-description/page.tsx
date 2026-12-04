@@ -4,7 +4,7 @@ import { Nav } from "@/components/Nav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 import { TryCta } from "@/components/seo/TryCta"
-import { ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
+import { AGENTS_SITE_URL, ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo"
 
 const PATH = "/tailor-resume-to-job-description"
 const TITLE = "How to Tailor Your Resume to a Job Description"
@@ -310,7 +310,8 @@ export default function TailorResumeGuidePage() {
             <p>
               <Link href="/try">Guest mode</Link> needs no sign-up and gives you 5 resumes a day. Signing in with
               Google or GitHub saves your profile and resume history. If you use an AI coding agent such as Claude
-              Code, Codex or OpenCode, it can drive Résumer through the <Link href="/agent">MCP server</Link>.
+              Code, Codex, Cursor, OpenCode, or Antigravity, it can run Résumer locally via the{" "}
+              <a href={AGENTS_SITE_URL}>CLI and stdio MCP server</a>.
             </p>
           </article>
 

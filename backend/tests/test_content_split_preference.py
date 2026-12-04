@@ -27,15 +27,12 @@ def compile_jsonb_sqlite(type_, compiler, **kw):
     return "JSON"
 
 from src.api.generation import start_generation
-from src.mcp.context import get_mcp_db, reset_current_mcp_user, set_current_mcp_user
-from src.mcp.tools.generation import generate_resume_handler
-from src.mcp.tools.readiness import check_readiness_handler, list_templates_handler
 from src.models.generation import Generation
 from src.models.profile import Profile, UserExperience, UserProject
 from src.models.user import Base, User
 from src.schemas.generation import ContentSplitRequest, GenerationCreate
 from src.services.content_split import resolve_default_split
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
@@ -55,13 +52,6 @@ async def setup_test_env(monkeypatch):
 
     session_maker = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
-    @asynccontextmanager
-    async def mock_get_mcp_db():
-        async with session_maker() as session:
-            yield session
-
-    monkeypatch.setattr("src.mcp.context.AsyncSessionLocal", session_maker)
-    monkeypatch.setattr("src.mcp.context.get_mcp_db", mock_get_mcp_db)
     monkeypatch.setattr("src.core.database.AsyncSessionLocal", session_maker)
 
     async with session_maker() as db:
@@ -70,11 +60,8 @@ async def setup_test_env(monkeypatch):
         await db.commit()
         await db.refresh(test_user)
 
-    token = set_current_mcp_user(test_user)
-
     yield test_user, session_maker
 
-    reset_current_mcp_user(token)
     async with engine.begin() as conn:
         await conn.run_sync(lambda sync_conn: Base.metadata.drop_all(sync_conn))
     await engine.dispose()
@@ -111,7 +98,7 @@ def test_resolver_handles_none_user():
     assert (split.projects, split.experience) == (2, 2)
 
 
-# ── MCP integration tests ─────────────────────────────────────────────────────
+# ── Profile seeding helper ────────────────────────────────────────────────────
 
 
 async def _seed_profile(
@@ -145,103 +132,6 @@ async def _seed_profile(
                 )
             )
         await db.commit()
-
-
-async def _mock_trigger_no_op(monkeypatch):
-    async def mock_trigger_pipeline(gen_id: str):
-        return None
-
-    monkeypatch.setattr("src.mcp.tools.generation.trigger_pipeline", mock_trigger_pipeline)
-
-
-@pytest.mark.asyncio
-async def test_mcp_generate_with_explicit_split_persists_preference(setup_test_env, monkeypatch):
-    user, session_maker = setup_test_env
-    await _seed_profile(session_maker, user.id, projects=3, experiences=2)
-    await _mock_trigger_no_op(monkeypatch)
-
-    res = await generate_resume_handler(
-        job_description="Backend Engineer requiring Python",
-        template_id="personal-classic",
-        content_split={"projects": 3, "experience": 2},
-        wait_for_completion=False,
-    )
-    assert res["success"] is True
-    assert res["content_split"] == {"projects": 3, "experience": 2}
-
-    async with session_maker() as db:
-        saved = (await db.execute(select(User).where(User.id == user.id))).scalar_one()
-        assert saved.preferred_projects == 3
-        assert saved.preferred_experience == 2
-
-
-@pytest.mark.asyncio
-async def test_mcp_generate_without_split_uses_stored_preference(setup_test_env, monkeypatch):
-    user, session_maker = setup_test_env
-    await _seed_profile(session_maker, user.id, projects=3, experiences=2)
-    await _mock_trigger_no_op(monkeypatch)
-
-    # Simulate a fresh MCP request having loaded the stored preference.
-    user.preferred_projects = 3
-    user.preferred_experience = 2
-
-    res = await generate_resume_handler(
-        job_description="Backend Engineer requiring Python",
-        template_id="personal-classic",
-        wait_for_completion=False,
-    )
-    assert res["success"] is True
-    assert res["content_split"] == {"projects": 3, "experience": 2}
-
-    async with session_maker() as db:
-        gen = (
-            await db.execute(select(Generation).where(Generation.user_id == user.id))
-        ).scalar_one()
-        assert gen.content_split == {"projects": 3, "experience": 2}
-
-
-@pytest.mark.asyncio
-async def test_mcp_generate_rejects_invalid_split(setup_test_env):
-    res = await generate_resume_handler(
-        job_description="Backend Engineer requiring Python",
-        template_id="personal-classic",
-        content_split={"projects": 5, "experience": 5},
-        wait_for_completion=False,
-    )
-    assert res["success"] is False
-    assert res["error_code"] == "INVALID_CONTENT_SPLIT"
-
-
-@pytest.mark.asyncio
-async def test_check_readiness_uses_viable_split_when_preference_does_not_fit(setup_test_env):
-    user, session_maker = setup_test_env
-    await _seed_profile(session_maker, user.id, projects=2, experiences=2)
-
-    user.preferred_projects = 3
-    user.preferred_experience = 3
-
-    result = await check_readiness_handler(template_id="personal-classic")
-    # is_ready means "some split is available"; the incompatible stored
-    # preference must not block when another allowed split fits.
-    assert result["is_ready"] is True
-    assert result["default_split"] == {"projects": 3, "experience": 3}
-    assert result["required_split"] == {"projects": 2, "experience": 2}
-    assert result["split_auto_selected"] is True
-    assert result["ai_steering"]["recommended_action"] == "PROCEED_TO_GENERATE"
-    assert "automatically use" in result["ai_steering"]["system_directive"]
-
-
-@pytest.mark.asyncio
-async def test_list_templates_returns_personalized_default(setup_test_env):
-    user, session_maker = setup_test_env
-
-    user.preferred_projects = 3
-    user.preferred_experience = 2
-
-    result = await list_templates_handler()
-    classic = next(t for t in result["templates"] if t["id"] == "personal-classic")
-    assert classic["default_content_split"]["projects"] == 3
-    assert classic["default_content_split"]["experience"] == 2
 
 
 # ── REST API tests ────────────────────────────────────────────────────────────
@@ -501,16 +391,22 @@ async def test_generation_selects_viable_split_and_runner_filters_entries(setup_
         saved_user.preferred_projects = 3
         saved_user.preferred_experience = 3
         await db.commit()
-    user.preferred_projects = 3
-    user.preferred_experience = 3
-    await _mock_trigger_no_op(monkeypatch)
-    result = await generate_resume_handler(job_description="Engineer", wait_for_completion=False)
-    assert result["success"] is True
-    assert result["content_split"] == {"projects": 2, "experience": 2}
-    assert result["split_auto_selected"] is True
+    async def mock_noop(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr("src.api.generation.reap_stuck_generations", mock_noop)
+    monkeypatch.setattr("src.api.generation.check_rate_limit", mock_noop)
+    monkeypatch.setattr("src.api.generation.trigger_pipeline", mock_noop)
+
     async with session_maker() as db:
-        generation = (await db.execute(select(Generation))).scalar_one()
-        state = await _load_initial_state(db, generation)
+        current_user = (await db.execute(select(User).where(User.id == user.id))).scalar_one()
+        gen = await start_generation(
+            GenerationCreate(template_id="personal-classic", job_description="Engineer"),
+            current_user,
+            db,
+        )
+        assert gen.content_split == {"projects": 2, "experience": 2}
+        state = await _load_initial_state(db, gen)
         assert state["profile"]["full_name"] == user.name
         assert state["profile"]["email"] == user.email
         assert len(state["projects"]) == 2

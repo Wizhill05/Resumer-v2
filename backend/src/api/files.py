@@ -13,7 +13,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.services.resume_render import safe_url_fetcher
+from resumer_core.render import safe_url_fetcher
 from src.core.config import settings
 from src.core.database import get_db
 from src.core.file_links import format_resume_filename, resolve_resume_username, verify_file_token
@@ -21,7 +21,7 @@ from src.core.storage import StorageService
 from src.models.generation import Generation
 from src.models.profile import Profile
 from src.services.template_layout import get_generation_section_order
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 logger = logging.getLogger(__name__)
 open_artifact_stream = StorageService.get_stream

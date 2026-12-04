@@ -1,6 +1,6 @@
 """Regression test: LLM returning both `categories` (&) and `skills` (And) must not duplicate."""
 
-from src.core.skill_categories import skill_category_key
+from resumer_core.skill_categories import skill_category_key
 from src.schemas.pipeline import TailoredSummaryAndSkills
 from src.pipeline.nodes import _clean_skill_category, _normalize_skills
 

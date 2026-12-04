@@ -30,7 +30,7 @@ from src.pipeline.nodes import log_progress
 from src.pipeline.state import ResumeGraphState
 from src.services.llm_config import llm_config_service
 from src.services.readiness import has_text, usable_experiences, usable_projects
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 def _state_from_snapshot(gen: Generation, template_manifest) -> ResumeGraphState:
     snapshot = gen.guest_input_snapshot or {}

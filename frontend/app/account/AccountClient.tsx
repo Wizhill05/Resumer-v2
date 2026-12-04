@@ -9,7 +9,8 @@ import { clearResumePdfCache } from "@/lib/resume-pdf-cache"
 import { DAILY_GENERATION_CAP, useGenerationStats } from "@/components/useGenerationStats"
 import { useIsAdmin } from "@/components/useIsAdmin"
 import { GithubConnectionCard } from "@/components/github/GithubConnectionCard"
-import { AgentModelCard } from "@/components/account/AgentModelCard"
+import { ConnectedDevicesCard } from "@/components/account/ConnectedDevicesCard"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 import { DeleteAccountSection } from "./DeleteAccountSection"
 
 interface AccountClientProps {
@@ -58,10 +59,10 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
   }
 
   const links = [
-    { href: "/profile", icon: User, title: "Résumé profile", desc: "Experience, projects, skills" },
-    { href: "/support", icon: LifeBuoy, title: "Support", desc: "Bugs, questions, feature requests" },
-    { href: "/agent", icon: Bot, title: "Connect an agent", desc: "Use Résumer from Claude Code, Codex and more" },
-    ...(isAdmin ? [{ href: "/admin", icon: Shield, title: "Admin", desc: "Analytics, users, limits" }] : []),
+    { href: "/profile", icon: User, title: "Résumé profile", desc: "Experience, projects, skills", external: false },
+    { href: "/support", icon: LifeBuoy, title: "Support", desc: "Bugs, questions, feature requests", external: false },
+    { href: AGENTS_SITE_URL, icon: Bot, title: "Connect an agent", desc: "Local-first CLI, MCP & skills for coding agents", external: true },
+    ...(isAdmin ? [{ href: "/admin", icon: Shield, title: "Admin", desc: "Analytics, users, limits", external: false }] : []),
   ]
 
   return (
@@ -152,7 +153,7 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
                 ? "Admin account: daily and monthly caps bypassed."
                 : stats?.cap === null
                   ? "No daily limit on this account."
-                  : `${stats?.cap ?? DAILY_GENERATION_CAP} free generations per rolling 24 hours. Résumés your agent writes with its own model don't count.`}
+                  : `${stats?.cap ?? DAILY_GENERATION_CAP} free hosted builds per rolling 24 hours. Résumés built locally by your agent don't count toward this limit.`}
             </p>
           </section>
 
@@ -179,23 +180,40 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
             </section>
 
             <nav aria-label="Account links" className="soft-card divide-y divide-line overflow-hidden">
-              {links.map(({ href, icon: Icon, title, desc }) => (
-                <Link key={href} href={href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ember-tint/40">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ember-tint text-ember">
-                    <Icon size={15} aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-ink">{title}</span>
-                    <span className="block truncate text-xs text-ink-muted">{desc}</span>
-                  </span>
-                  <ChevronRight size={15} aria-hidden="true" className="text-ink-faint transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              ))}
+              {links.map(({ href, icon: Icon, title, desc, external }) => {
+                const content = (
+                  <>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ember-tint text-ember">
+                      <Icon size={15} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-ink">{title}</span>
+                      <span className="block truncate text-xs text-ink-muted">{desc}</span>
+                    </span>
+                    <ChevronRight size={15} aria-hidden="true" className="text-ink-faint transition-transform group-hover:translate-x-0.5" />
+                  </>
+                )
+                return external ? (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ember-tint/40"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <Link key={href} href={href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ember-tint/40">
+                    {content}
+                  </Link>
+                )
+              })}
             </nav>
           </div>
         </div>
 
-        <AgentModelCard />
+        <ConnectedDevicesCard />
 
         <DeleteAccountSection email={email} provider={provider} />
       </div>

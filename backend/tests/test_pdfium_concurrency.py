@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Lock
 import time
 
-from src.services import pdfium
+from resumer_core import pdfium
 
 
 def test_preview_thumbnail_and_import_share_pdfium_serialization(monkeypatch):

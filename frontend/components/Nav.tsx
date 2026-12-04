@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react"
 import { useGenerationStats } from "@/components/useGenerationStats"
 import { createPortal } from "react-dom"
 import { AccountMenu } from "@/components/AccountMenu"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 import {
   getLastSeen,
   hasGuestTicketMarker,
@@ -78,13 +79,13 @@ const defaultLinks = [
   { href: "/support", label: "Support", icon: LifeBuoy },
 ]
 
-// Signed-out visitors on public pages (agent, privacy, templates, guides) get
+// Signed-out visitors on public pages (privacy, templates, guides) get
 // links they can actually open; the app links above redirect them to "/".
 const publicLinks = [
   { href: "/try", label: "Free resume builder", icon: FilePlus2 },
   { href: "/resume-templates", label: "Templates", icon: LayoutTemplate },
   { href: "/tailor-resume-to-job-description", label: "Tailoring guide", icon: BookOpen },
-  { href: "/agent", label: "Agent", icon: Bot },
+  { href: AGENTS_SITE_URL, label: "Agents", icon: Bot },
   { href: "/support", label: "Support", icon: LifeBuoy },
 ]
 
@@ -158,7 +159,11 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
     }
     setClosing(true)
     setTimeout(() => {
-      router.push(href)
+      if (href.startsWith("http")) {
+        window.location.assign(href)
+      } else {
+        router.push(href)
+      }
       setOpen(false)
       setClosing(false)
     }, 180)
@@ -210,16 +215,20 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
           <div className="hidden items-center gap-1 text-sm font-semibold md:flex">
             {links.map((link) => {
               const active = pathname === link.href
+              const cls = `relative px-3 py-1.5 transition-colors ${
+                active
+                  ? "bg-orange-50 dark:bg-orange-950/50 text-[#ff4e26]"
+                  : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white"
+              }`
+              if (link.href.startsWith("http")) {
+                return (
+                  <a key={link.href} href={link.href} className={cls}>
+                    {link.label}
+                  </a>
+                )
+              }
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`relative px-3 py-1.5 transition-colors ${
-                    active
-                      ? "bg-orange-50 dark:bg-orange-950/50 text-[#ff4e26]"
-                      : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-black dark:hover:text-white"
-                  }`}
-                >
+                <Link key={link.href} href={link.href} className={cls}>
                   {link.label}
                   {link.href === "/support" && supportUnseen && (
                     <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#ff4e26]" aria-label="New reply on your support issue" />
@@ -263,7 +272,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
       {/* Fullscreen Mobile Hamburger Menu Overlay */}
       {open && mounted && createPortal(
         <div
-          className={`${pathname === "/agent" ? "agent-mobile-menu" : ""} fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
+          className={`fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
             closing ? "mobile-nav-exit" : "mobile-nav-enter"
           }`}
           role="dialog"
