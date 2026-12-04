@@ -6,8 +6,8 @@ resolution-markers = [
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten'",
+    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
     "python_full_version < '3.12' or (python_full_version == '3.12.*' and sys_platform != 'emscripten')",
 ]
 
@@ -1173,7 +1173,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
-    { name = "mcp", specifier = ">=1.10" },
+    { name = "mcp", specifier = ">=2.3,<3" },
     { name = "resumer-core", editable = "../resumer-core" },
     { name = "tomlkit", specifier = ">=0.12" },
 ]
@@ -1201,7 +1201,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=10" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pypdfium2", specifier = ">=4" },
-    { name = "weasyprint", specifier = ">=62" },
+    { name = "weasyprint", specifier = ">=68" },
 ]
 
 [package.metadata.requires-dev]

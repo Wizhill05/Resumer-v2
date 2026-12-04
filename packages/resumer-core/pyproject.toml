@@ -11,7 +11,8 @@ dependencies = [
     "pydantic>=2.7",
     "jinja2",
     "markupsafe",
-    "weasyprint>=62",
+    # >=68: render.safe_url_fetcher uses weasyprint.urls.URLFetcher (added in 68.0).
+    "weasyprint>=68",
     "pypdfium2>=4",
     "Pillow>=10",
 ]
@@ -26,4 +27,13 @@ packages = ["src/resumer_core"]
 exclude = [
     "**/arial32.exe",
     "**/Arial*.TTF",
+]
+
+# The sdist must not redistribute Microsoft's core-fonts installer or the faces extracted from it.
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "**/arial32.exe",
+    "**/Arial*.TTF",
+    "**/FONTINST.EXE",
+    "**/fontinst.inf",
 ]

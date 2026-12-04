@@ -69,3 +69,13 @@ def test_split_selection_helpers():
     chosen = select_viable_split(avail, manifest.default_content_split)
     assert chosen is not None and chosen.is_available
     assert (chosen.projects, chosen.experience) == (3, 1)
+
+
+def test_template_registry_rejects_path_like_template_ids() -> None:
+    from resumer_core.templates import TemplateRegistryService as T
+
+    assert T.get_template_manifest("personal-classic") is not None
+    for bad in ("../personal-classic", "personal-classic/../professional-sans", "/etc", "", ".."):
+        assert T.get_template_manifest(bad) is None
+        assert T.get_template_html(bad) is None
+        assert T.get_jinja_env(bad) is None

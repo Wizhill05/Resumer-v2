@@ -2351,7 +2351,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=10" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pypdfium2", specifier = ">=4" },
-    { name = "weasyprint", specifier = ">=62" },
+    { name = "weasyprint", specifier = ">=68" },
 ]
 
 [package.metadata.requires-dev]
