@@ -80,6 +80,18 @@ def resolve_mcp_command(
     return ("uvx", ["resumer", "mcp"])
 
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write via a temp file in the same dir, then os.replace, so a crash never truncates a live config."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.resumer-tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        os.chmod(tmp, path.stat().st_mode & 0o777)
+    except OSError:
+        pass
+    os.replace(tmp, path)
+
+
 def backup_path_for(path: Path) -> Path:
     """Return the `.resumer.backup` sibling path for a config file."""
     return Path(f"{path}{BACKUP_SUFFIX}")
@@ -261,7 +273,7 @@ def _install_json_mcp(
     servers["resumer"] = entry
     data[root_key] = servers
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _atomic_write_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
     status = "updated" if existed else "created"
     action_word = "Updated" if existed else "Created"
@@ -337,7 +349,7 @@ def _remove_json_mcp(
 
     bpath = backup_file(path)
     del servers["resumer"]
-    path.write_text(json.dumps(parsed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _atomic_write_text(path, json.dumps(parsed, indent=2, ensure_ascii=False) + "\n")
     return ConfigChange(
         agent_id=agent_id,
         path=path,
@@ -419,7 +431,7 @@ def _install_codex_toml(
     rendered = tomlkit.dumps(doc)
     if rendered and not rendered.endswith("\n"):
         rendered += "\n"
-    path.write_text(rendered, encoding="utf-8")
+    _atomic_write_text(path, rendered)
 
     status = "updated" if existed else "created"
     action_word = "Updated" if existed else "Created"
@@ -468,7 +480,7 @@ def _remove_codex_toml(*, agent_id: str, path: Path) -> ConfigChange:
     rendered = tomlkit.dumps(doc)
     if rendered and not rendered.endswith("\n"):
         rendered += "\n"
-    path.write_text(rendered, encoding="utf-8")
+    _atomic_write_text(path, rendered)
     return ConfigChange(
         agent_id=agent_id,
         path=path,

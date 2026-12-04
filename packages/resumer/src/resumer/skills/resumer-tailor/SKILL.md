@@ -51,7 +51,7 @@ Use this skill whenever the user wants a tailored PDF résumé for a target role
   - Construct a minimal `revisions` array using the exact `path` strings from the report:
     ```json
     [
-      {"path": "experiences[0].bullets[1]", "text": "Tightened bullet fitting the target length window."}
+      {"path": "experiences[0].bullet_points[1]", "text": "Tightened bullet fitting the target length window."}
     ]
     ```
   - Call `apply_revisions` with `generation_id` and `revisions`.

@@ -49,7 +49,7 @@ Rules while editing:
 - Call `apply_revisions` with `generation_id` and the minimal `revisions` list:
   ```json
   [
-    {"path": "experiences[1].bullets[0]", "text": "Cut p95 API latency by **38%** via Redis caching and batched SQL reads."}
+    {"path": "experiences[1].bullet_points[0]", "text": "Cut p95 API latency by **38%** via Redis caching and batched SQL reads."}
   ]
   ```
 - Re-run `render_preview` (and `detect_orphans` if needed) after applying revisions to confirm the updated PNG passes every checklist item.
