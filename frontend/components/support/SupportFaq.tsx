@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { ChevronDown, ExternalLink, FileText, Plug } from "lucide-react"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -23,7 +23,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do I use Résumer with an AI agent?",
-    a: "Open /agent, copy the prompt, and give it to your AI agent. Follow the sign-in link it provides to connect your account.",
+    a: "Visit agents.resumer.buzz and run `uvx resumer setup` (or paste the single-agent prompt into Claude Code, Codex, Cursor, OpenCode, or Antigravity). Run `resumer login` whenever you want to sync across devices.",
   },
 ]
 
@@ -57,15 +57,15 @@ export function SupportFaq() {
       <div className="border border-line bg-paper p-4 rounded-md">
         <h3 className="text-xs font-bold">Other ways</h3>
         <div className="mt-3 grid gap-2">
-          <Link
-            href="/agent"
+          <a
+            href={AGENTS_SITE_URL}
             className="flex items-center justify-between border border-line bg-ink/[0.03] px-3 py-2.5 text-xs font-bold hover:border-ink/40 dark:hover:border-ember/50 transition-colors rounded-md"
           >
             <span className="flex items-center gap-2">
               <Plug size={14} /> Connect an agent
             </span>
             <span className="text-[10px] text-ink-faint">→</span>
-          </Link>
+          </a>
           <a
             href="https://github.com/Wizhill05/resumer-v2/issues"
             target="_blank"

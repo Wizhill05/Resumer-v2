@@ -1,11 +1,10 @@
-import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { AgentMarks } from "@/components/landing/AgentMarks"
+import { AGENTS_SITE_URL } from "@/lib/seo"
 
 /**
  * Small "how your agent works with RéSUMER" section for the landing page.
- * Placed after the StoryJourney / StoryTransformation block. Focus: how the
- * agent helps build your résumé, not a full taxonomy of supported tools.
+ * Placed after the StoryJourney / StoryTransformation block.
  */
 export function AgentSection() {
   return (
@@ -15,7 +14,7 @@ export function AgentSection() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--fluid-ink-soft)] dark:text-zinc-400">
-          Or let your agent do it
+          Or let your agent do it locally
         </p>
         <h2
           id="agent-section-heading"
@@ -27,22 +26,19 @@ export function AgentSection() {
           <AgentMarks />
         </div>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--fluid-ink-soft)] sm:text-base dark:text-zinc-300">
-          Paste one prompt into your local coding agent. It connects to
-          RéSUMER, checks your profile, and guides you through the rest,
-          tailored to each tool. Then give it a job description and it
-          generates your ATS-safe résumé PDF.
+          Run <code className="font-mono font-semibold">uvx resumer setup</code> once. Your coding agent uses its own model over local stdio MCP with full access to your repos and zero quota — while Résumer enforces 1-page ATS layout, orphan checks, and optional cloud sync.
         </p>
         <div className="mt-8">
-          <Link
-            href="/agent"
+          <a
+            href={AGENTS_SITE_URL}
             className="group inline-flex items-center gap-2 border border-[var(--fluid-ink)]/25 bg-white/40 px-4 py-2 text-sm font-semibold text-[var(--fluid-ink)] backdrop-blur-sm transition-colors hover:border-[var(--fluid-ink)]/50 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fluid-ink)] dark:border-white/25 dark:bg-white/5 dark:text-zinc-50 dark:hover:border-white/50 dark:hover:bg-white/10 dark:focus-visible:outline-white"
           >
-            <span>Connect your agent</span>
+            <span>Explore agents.resumer.buzz</span>
             <ArrowUpRight
               size={14}
               className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
-          </Link>
+          </a>
         </div>
       </div>
     </section>

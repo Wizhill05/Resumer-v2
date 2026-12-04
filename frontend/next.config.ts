@@ -18,8 +18,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Agent confirmation links carry a one-time token; never leak the page URL to other sites.
-        source: "/connect/own-model",
+        // Device auth links should never leak referrer URLs to other sites.
+        source: "/cli-auth",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       // Signed-in, support and token pages never belong in search results.

@@ -17,9 +17,9 @@ interface PageHeroProps {
 /**
  * Fluid gradient page header that sits under the sticky glass <Nav />.
  * The negative top margin pulls the banner up behind the nav so the
- * gradient reaches the top of the viewport, like the dashboard and /agent.
+ * gradient reaches the top of the viewport, like the dashboard.
  *
- * Phones get a centered layout, like the homepage and /agent heroes: wider
+ * Phones get a centered layout, like the homepage hero: wider
  * side margins, balanced line breaks (no one-word orphan lines), and a fixed
  * vertical rhythm (back 12px, title 10px, subtitle 24px, actions). The
  * `.page-hero-actions` rules in globals.css turn the buttons into quiet glass

@@ -1,44 +1,53 @@
 "use client"
 
 import { useState } from "react"
+import { Terminal } from "lucide-react"
 import { signInGithub, signInGoogle } from "@/app/actions"
 import { Button } from "@/components/ui/button"
 import { EmailAuthForm } from "@/components/EmailAuthForm"
 import { FluidField } from "@/components/landing/FluidField"
 
-interface OAuthAuthorizeClientProps {
-  clientName: string
+interface CliAuthSignInCardProps {
   callbackUrl: string
+  initialCode: string
 }
 
-export function OAuthAuthorizeClient({ clientName, callbackUrl }: OAuthAuthorizeClientProps) {
+export function CliAuthSignInCard({ callbackUrl, initialCode }: CliAuthSignInCardProps) {
   const [showEmail, setShowEmail] = useState(false)
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-app p-4 text-ink">
       <FluidField sheen={false} />
-      <div className="relative w-full max-w-md rounded-lg border border-line bg-paper/85 p-6 shadow-soft-lg backdrop-blur-xl sm:p-8">
-        {/* Header */}
+      <div className="relative w-full max-w-md rounded-lg border border-line bg-paper/90 p-6 shadow-soft-lg backdrop-blur-xl sm:p-8">
         <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-ember-tint/70 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ember">
+            <Terminal size={12} aria-hidden="true" />
+            <span>CLI Device Login</span>
+          </div>
           <h1 className="text-2xl font-bold tracking-[-0.03em] md:text-3xl">
-            Connect to Résumer
+            Sign in to Résumer
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
-            Sign in to grant <span className="font-semibold text-ember">{clientName}</span> access to your tailored résumés and profile.
+            Sign in with your Résumer account to review and approve this CLI login request.
           </p>
+          {initialCode && (
+            <p className="mt-3 inline-block rounded border border-line-strong bg-app px-3 py-1 font-mono text-sm font-bold tracking-widest text-ink">
+              {initialCode}
+            </p>
+          )}
         </div>
 
-        {/* Action Buttons */}
         {!showEmail ? (
           <>
             <div className="space-y-3">
               <form action={signInGoogle}>
                 <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                <input type="hidden" name="returnTo" value={callbackUrl} />
                 <Button
                   type="submit"
                   className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-md border border-line bg-paper py-6 text-sm font-semibold text-ink shadow-soft transition-colors hover:border-ember/50 hover:bg-paper"
                 >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       fill="#4285F4"
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -62,11 +71,12 @@ export function OAuthAuthorizeClient({ clientName, callbackUrl }: OAuthAuthorize
 
               <form action={signInGithub}>
                 <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                <input type="hidden" name="returnTo" value={callbackUrl} />
                 <Button
                   type="submit"
                   className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-md border border-transparent bg-ink py-6 text-sm font-semibold text-paper shadow-soft transition-colors hover:bg-ink/90"
                 >
-                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       fillRule="evenodd"
                       clipRule="evenodd"
@@ -95,12 +105,10 @@ export function OAuthAuthorizeClient({ clientName, callbackUrl }: OAuthAuthorize
           />
         )}
 
-        {/* Footer */}
         <p className="mt-6 text-center text-xs text-ink-muted">
-          Your credentials and résumés remain private and secure.
+          You will review the device details before any token is issued.
         </p>
       </div>
     </div>
   )
 }
-

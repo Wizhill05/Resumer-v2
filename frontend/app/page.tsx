@@ -47,7 +47,7 @@ const structuredData = {
         "ATS-friendly one-page PDF export",
         "Import an existing resume PDF",
         "Free guest mode with no sign-up",
-        "MCP server for AI coding agents",
+        "Local-first CLI and stdio MCP server for AI coding agents",
       ],
       publisher: { "@id": `${SITE_URL}/#organization` },
     },

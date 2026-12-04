@@ -1,10 +1,15 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { AGENTS_SITE_URL } from "@/lib/seo"
+
 interface FooterProps {
   variant?: "landing" | "simple"
+  /** Optional origin prefix (e.g. https://resumer.buzz) when rendered on agents.resumer.buzz. */
+  siteBaseUrl?: string
 }
 
-export function Footer({ variant = "simple" }: FooterProps) {
+export function Footer({ variant = "simple", siteBaseUrl = "" }: FooterProps) {
+  const siteHref = (path: string) => `${siteBaseUrl}${path}`
   if (variant === "simple") {
     return (
       <footer className="mt-auto border-t border-black/10 bg-[var(--fluid-canvas)] text-[var(--fluid-ink)] min-h-[40vh] sm:min-h-[40dvh] flex flex-col justify-between pt-12 pb-8 px-4 sm:px-6 md:px-8 font-sans dark:border-white/10 dark:bg-[#121214] dark:text-white">
@@ -13,7 +18,7 @@ export function Footer({ variant = "simple" }: FooterProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-black/10 dark:border-zinc-800/80">
             <div className="space-y-1">
               <Link
-                href="/"
+                href={siteHref("/")}
                 className="text-lg font-black tracking-tight text-[var(--fluid-ink)] hover:opacity-80 transition-opacity dark:text-white"
               >
                 R<span className="normal-case">é</span>SUMER
@@ -25,37 +30,37 @@ export function Footer({ variant = "simple" }: FooterProps) {
 
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 text-xs font-mono font-bold uppercase tracking-wider">
               <Link
-                href="/try"
+                href={siteHref("/try")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
                 Free resume builder
               </Link>
               <Link
-                href="/resume-templates"
+                href={siteHref("/resume-templates")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
                 Templates
               </Link>
               <Link
-                href="/tailor-resume-to-job-description"
+                href={siteHref("/tailor-resume-to-job-description")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
                 Tailoring guide
               </Link>
-              <Link
-                href="/agent"
+              <a
+                href={AGENTS_SITE_URL}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
-                Agent
-              </Link>
+                Agents
+              </a>
               <Link
-                href="/support"
+                href={siteHref("/support")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
                 Support
               </Link>
               <Link
-                href="/privacy"
+                href={siteHref("/privacy")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
                 Privacy
@@ -121,12 +126,12 @@ export function Footer({ variant = "simple" }: FooterProps) {
             >
               Tailoring guide
             </Link>
-            <Link
-              href="/agent"
+            <a
+              href={AGENTS_SITE_URL}
               className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
             >
-              Agent
-            </Link>
+              Agents
+            </a>
             <Link
               href="/try"
               className="inline-flex items-center gap-1 text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
