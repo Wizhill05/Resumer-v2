@@ -51,11 +51,11 @@ jobs:
           set +e
           for i in $(seq 1 20); do
             sleep 3
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:48000/mcp -H "Content-Type: application/json" -d "{}")
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:48000/system/health)
             echo "attempt $i -> $CODE"
-            if [ "$CODE" = "401" ]; then
-              if curl --fail --silent --show-error --max-time 10 http://127.0.0.1:48000/openapi.json | python3 -c 'import json,sys; p=json.load(sys.stdin)["paths"]; assert "get" in p["/feedback/support/{id}"]; assert "post" in p["/feedback/support/{id}/messages"]'; then
-                echo "backend healthy: MCP auth and support conversation routes verified"
+            if [ "$CODE" = "200" ]; then
+              if curl --fail --silent --show-error --max-time 10 http://127.0.0.1:48000/openapi.json | python3 -c 'import json,sys; p=json.load(sys.stdin)["paths"]; assert "post" in p["/cli-auth/device"]; assert "get" in p["/sync/profile"]; assert "get" in p["/feedback/support/{id}"]; assert "post" in p["/feedback/support/{id}/messages"]'; then
+                echo "backend healthy: health, CLI auth, sync, and support conversation routes verified"
                 exit 0
               fi
             fi

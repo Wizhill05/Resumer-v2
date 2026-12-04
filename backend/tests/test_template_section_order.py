@@ -67,8 +67,6 @@ async def db_env(monkeypatch):
 
     app.dependency_overrides[get_db] = override_get_db
     monkeypatch.setattr("src.core.database.AsyncSessionLocal", session_maker)
-    monkeypatch.setattr("src.mcp.server.AsyncSessionLocal", session_maker)
-    monkeypatch.setattr("src.mcp.context.AsyncSessionLocal", session_maker)
     monkeypatch.setattr("src.core.database.get_db", mock_get_db)
     monkeypatch.setattr("src.template_registry.routes.get_db", mock_get_db)
 
