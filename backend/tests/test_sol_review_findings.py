@@ -20,7 +20,7 @@ from src.schemas.pipeline import (
     TailoredProject,
     TailoredProjectBatch,
 )
-from src.services.resume_render import (
+from resumer_core.render import (
     detect_orphans_in_weasyprint,
     detect_resume_orphans,
     render_resume_html,
@@ -497,8 +497,8 @@ async def test_legacy_prompt_with_custom_suffix_is_not_overwritten():
 
 @pytest.mark.parametrize("template_id", ["personal-classic", "professional-sans"])
 def test_project_blank_bullet_preserves_source_index(template_id):
-    from src.services.resume_render import render_resume_html
-    from src.template_registry.service import TemplateRegistryService
+    from resumer_core.render import render_resume_html
+    from resumer_core.templates import TemplateRegistryService
     import json
     from pathlib import Path
     data = json.loads((Path(__file__).resolve().parents[1] / "sample-resume/dario-altman.json").read_text())

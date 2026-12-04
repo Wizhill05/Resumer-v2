@@ -19,7 +19,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-BACKEND_DIR = Path(__file__).resolve().parent.parent
+from resumer_core import templates_dir as _templates_dir
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_DIR = REPO_ROOT / "backend"
 
 JOB_TITLE = "Senior Backend Engineer, ML Platform"
 COMPANY = "Northwind Analytics"
@@ -218,7 +221,7 @@ def brief_inputs(
 ) -> dict[str, Any]:
     """Keyword arguments for client_draft.build_client_brief from a fixture profile."""
     data = copy.deepcopy(PROFILES[profile_name])
-    manifest = json.loads((BACKEND_DIR / "templates" / template_id / "manifest.json").read_text())
+    manifest = json.loads((_templates_dir() / template_id / "manifest.json").read_text())
     return {
         "profile": data["profile"],
         "experiences": data["experiences"],

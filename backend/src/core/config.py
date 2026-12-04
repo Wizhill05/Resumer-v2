@@ -1,9 +1,13 @@
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+import resumer_core
+from resumer_core.config import configure as _configure_resumer_core
 
 
 def _parse_keys(raw: str | None) -> list[str]:
@@ -114,7 +118,18 @@ class Settings(BaseSettings):
     ENABLE_RESUME_EDITOR: bool = True
 
     BACKEND_DIR: Path = Path(__file__).resolve().parent.parent.parent
-    TEMPLATES_DIR: Path = BACKEND_DIR / "templates"
+    TEMPLATES_DIR: Path = resumer_core.templates_dir()
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+        if name == "TEMPLATES_DIR":
+            _configure_resumer_core(templates_dir=Path(value))
+        elif name == "OWN_MODEL_MAX_SUBMISSIONS":
+            _configure_resumer_core(max_submissions=int(value))
 
 
 settings = Settings()
+_configure_resumer_core(
+    templates_dir=settings.TEMPLATES_DIR,
+    max_submissions=settings.OWN_MODEL_MAX_SUBMISSIONS,
+)

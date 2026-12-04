@@ -15,8 +15,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from weasyprint import HTML
 from src.core.config import settings
-from src.services.resume_render import render_resume_html, fit_and_render_pdf, safe_url_fetcher
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.render import render_resume_html, fit_and_render_pdf, safe_url_fetcher
+from resumer_core.templates import TemplateRegistryService
 
 OUT = Path('/tmp/resumer-sans-design')
 OUT.mkdir(exist_ok=True)

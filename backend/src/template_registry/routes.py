@@ -25,7 +25,7 @@ from src.services.template_layout import (
     save_user_template_layout,
     validate_section_order,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 router = APIRouter(prefix="/templates", tags=["templates"])
 _preview_limiter = CapacityLimiter(2)

@@ -10,8 +10,8 @@ import pytest
 from weasyprint import HTML
 
 from src.core.config import settings
-from src.services import resume_render
-from src.services.resume_render import safe_url_fetcher
+from resumer_core import render as resume_render
+from resumer_core.render import safe_url_fetcher
 
 BACKEND = Path(__file__).resolve().parent.parent
 FONT = settings.TEMPLATES_DIR / "professional-sans" / "fonts" / "Arial.TTF"
@@ -134,7 +134,7 @@ def _html_calls(path: Path) -> list[ast.Call]:
 
 @pytest.mark.parametrize("relpath", [
     "src/pipeline/nodes.py",
-    "src/services/resume_render.py",
+    "../packages/resumer-core/src/resumer_core/render.py",
     "src/api/guest.py",
     "src/template_registry/routes.py",
     "src/services/template_layout.py",

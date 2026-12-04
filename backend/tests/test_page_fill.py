@@ -5,15 +5,35 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+import resumer_core
 from src.pipeline import nodes as nodes_mod
-from src.services import resume_render
-from tests.client_draft_fixtures import BACKEND_DIR, BULLET_BANK, cut_to
+from resumer_core import render as resume_render
+
+BULLET_BANK = [
+    "Designed **Python** and **FastAPI** APIs serving **12k req/s** at **18ms** p95 latency across **4** regions with automated canary rollouts and strict backward-compatible schemas for downstream partners.",
+    "Re-architected **PostgreSQL** indexing and **Redis** read-through caching, cutting checkout query latency by **62%** and reducing primary database CPU utilization by **41%** during peak traffic.",
+    "Built **Kafka** ingestion pipelines and **Airflow** backfill jobs processing **180M** daily events with schema validation, dead-letter recovery, and end-to-end **Prometheus** latency alerting.",
+    "Containerized **14** backend services on **AWS** **Kubernetes** with **Terraform** and **GitHub Actions**, reducing deployment lead time from **2 days** to **18 minutes** across staging and production.",
+    "Partnered with ML engineers to ship **PyTorch** and **scikit-learn** feature pipelines that lifted ranking precision by **9.4%** while keeping online inference latency under **25ms** at p99.",
+]
+
+
+def cut_to(text: str, target: int) -> str:
+    if len(text) <= target:
+        return text
+    cut = text[:target].rstrip()
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    if cut.count("**") % 2 == 1:
+        cut = cut.rsplit("**", 1)[0].rstrip()
+    return cut.rstrip(" ,;:-") + "."
+
 
 PROFILE = {"full_name": "Priya Raman", "email": "priya@example.com", "phone": "+1 415 555 0142"}
 
 
 def _manifest(template_id):
-    return json.loads((BACKEND_DIR / "templates" / template_id / "manifest.json").read_text())
+    return json.loads((resumer_core.templates_dir() / template_id / "manifest.json").read_text())
 
 
 def _resume(n_bullets, chars=185):

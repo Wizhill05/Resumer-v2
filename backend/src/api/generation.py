@@ -33,7 +33,7 @@ from src.schemas.generation import (
 )
 from src.schemas.template import DEFAULT_SECTION_ORDER
 from src.services.content_split import resolve_default_split, resolve_default_mode, is_valid_mode
-from src.services.resume_render import safe_url_fetcher
+from resumer_core.render import safe_url_fetcher
 from src.services.template_layout import get_generation_section_order, resolve_section_order
 from src.schemas.generation import (
     EditorManifest,
@@ -49,7 +49,7 @@ from src.schemas.generation import (
     ReplaceProjectRequest,
     ReplaceProjectResponse,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 router = APIRouter(prefix="/generate", tags=["generation"])
 
@@ -757,7 +757,7 @@ async def get_generation_html(
     if not manifest_obj:
         raise HTTPException(status_code=500, detail="Template manifest missing.")
 
-    from src.services.resume_render import render_resume_html
+    from resumer_core.render import render_resume_html
 
     html = render_resume_html(
         template_id=gen.template_id,
@@ -857,7 +857,7 @@ async def get_generation_pdf_pages(
         if not manifest_obj:
             raise HTTPException(status_code=500, detail="Template manifest missing.")
 
-        from src.services.resume_render import fit_and_render_pdf, render_resume_pdf
+        from resumer_core.render import fit_and_render_pdf, render_resume_pdf
 
         section_order = get_generation_section_order(gen.section_order, gen.template_id)
         try:
@@ -881,7 +881,7 @@ async def get_generation_pdf_pages(
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"PDF rendering failed: {e}")
 
-    from src.services.pdfium import render_page_images
+    from resumer_core.pdfium import render_page_images
 
     try:
         page_images = render_page_images(pdf_bytes, scale=1.5, quality=85)
@@ -1193,7 +1193,7 @@ async def render_html_for_editor(
 
     font_size = data.font_size if data.font_size is not None else manifest_obj.max_font_size
 
-    from src.services.resume_render import render_resume_html
+    from resumer_core.render import render_resume_html
 
     html = render_resume_html(
         template_id=gen.template_id,
@@ -1261,7 +1261,7 @@ async def render_pdf_preview_for_editor(
             "subtitle": profile.subtitle if profile else None,
         }
 
-    from src.services.resume_render import fit_and_render_pdf
+    from resumer_core.render import fit_and_render_pdf
 
     manifest_data = manifest_obj.model_dump()
 
@@ -1276,7 +1276,7 @@ async def render_pdf_preview_for_editor(
             ),
         )
 
-        from src.services.pdfium import render_page_images
+        from resumer_core.pdfium import render_page_images
         page_images = render_page_images(pdf_bytes)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Preview render failed: {exc}") from exc
@@ -1328,7 +1328,7 @@ async def detect_orphans_for_editor(
 
     font_size = data.font_size if (data and data.font_size is not None) else metadata.get("font_size")
 
-    from src.services.resume_render import detect_resume_orphans
+    from resumer_core.render import detect_resume_orphans
 
     manifest_obj = TemplateRegistryService.get_template_manifest(gen.template_id)
     if not manifest_obj:
@@ -1401,7 +1401,7 @@ async def save_editor(
         }
 
     # Run WeasyPrint binary search
-    from src.services.resume_render import build_resume_markdown, fit_and_render_pdf
+    from resumer_core.render import build_resume_markdown, fit_and_render_pdf
 
     manifest_data = manifest_obj.model_dump()
 
@@ -1430,7 +1430,7 @@ async def save_editor(
     # Thumbnail
     thumb_bytes: bytes | None = None
     try:
-        from src.services.pdfium import render_thumbnail
+        from resumer_core.pdfium import render_thumbnail
         thumb_bytes = render_thumbnail(pdf_bytes)
     except Exception as thumb_err:
         print(f"[editor/save] Thumbnail generation skipped: {thumb_err}")

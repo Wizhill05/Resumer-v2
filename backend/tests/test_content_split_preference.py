@@ -35,7 +35,7 @@ from src.models.profile import Profile, UserExperience, UserProject
 from src.models.user import Base, User
 from src.schemas.generation import ContentSplitRequest, GenerationCreate
 from src.services.content_split import resolve_default_split
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"

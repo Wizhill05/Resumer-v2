@@ -6,12 +6,12 @@ from weasyprint import HTML
 
 from src.pipeline import nodes as nodes_mod
 from src.schemas.pipeline import TailoredProject, TailoredProjectBatch
-from src.services.resume_render import (
+from resumer_core.render import (
     detect_orphans_in_weasyprint,
     render_resume_html,
 )
 from src.services.resume_retailor import retailor_resume_with_project
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 
 def test_weasyprint_orphan_detection_canonical_text_and_no_markers():

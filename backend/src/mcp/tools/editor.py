@@ -17,13 +17,13 @@ from src.models.generation import Generation
 from src.models.profile import Profile
 from src.models.user import User
 from src.services.template_layout import get_generation_section_order
-from src.services.resume_render import (
+from resumer_core.render import (
     build_resume_markdown,
     detect_resume_orphans,
     fit_and_render_pdf,
     render_resume_html,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 
 logger = logging.getLogger(__name__)
@@ -435,7 +435,7 @@ async def render_resume_handler(
     )
     try:
         if font_size is not None:
-            from src.services.resume_render import render_resume_pdf
+            from resumer_core.render import render_resume_pdf
 
             pdf_bytes, page_count = render_resume_pdf(
                 template_id=gen.template_id,
@@ -475,7 +475,7 @@ async def render_resume_handler(
     # 3. Thumbnail
     thumb_bytes: bytes | None = None
     try:
-        from src.services.pdfium import render_thumbnail
+        from resumer_core.pdfium import render_thumbnail
         thumb_bytes = render_thumbnail(pdf_bytes)
     except Exception:
         pass

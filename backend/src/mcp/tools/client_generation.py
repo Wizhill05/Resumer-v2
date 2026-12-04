@@ -26,10 +26,10 @@ from src.models.generation import Generation
 from src.models.user import User
 from src.services import rate_limit
 from src.services.content_split import save_user_split_preference
-from src.services.pdfium import render_thumbnail
+from resumer_core.pdfium import render_thumbnail
 
 if TYPE_CHECKING:
-    from src.services.client_draft import FinalizedResume
+    from resumer_core.draft import FinalizedResume
 
 logger = logging.getLogger(__name__)
 _render_slots = CapacityLimiter(2)
@@ -51,7 +51,7 @@ def _verification_given_up(metadata: dict, revision: int) -> bool:
 
 
 def _draft_state(metadata: dict) -> dict:
-    from src.services.client_draft import max_submissions
+    from resumer_core.draft import max_submissions
 
     used = metadata.get("client_submissions", 0)
     return {
@@ -67,7 +67,7 @@ async def start_client_generation(
     explicit_split: dict[str, int] | None,
 ) -> dict[str, Any]:
     from src.pipeline.job_runner import _load_initial_state
-    from src.services.client_draft import build_client_brief
+    from resumer_core.draft import build_client_brief
 
     state = await _load_initial_state(db, gen)
     if state is None:
@@ -140,7 +140,7 @@ def drafting_status(gen: Generation, include_brief: bool) -> dict[str, Any]:
         **state,
     }
     if include_brief:
-        from src.services.client_draft import render_brief
+        from resumer_core.draft import render_brief
 
         response.update(render_brief(metadata["client_brief"], generation_id=str(gen.id)))
         response["client_draft"] = current
@@ -277,7 +277,7 @@ async def _submit(
     finalize: bool,
     expected_draft_revision: int | None,
 ) -> dict[str, Any]:
-    from src.services import client_draft
+    from resumer_core import draft as client_draft
 
     queued_at = perf_counter()
     async with _render_slots:

@@ -27,7 +27,7 @@ from src.mcp.tools.editor import detect_orphans_handler
 from src.models.generation import Generation, GenerationLog, UserCreditOverride, UserRateLimit
 from src.models.profile import Profile
 from src.models.user import Base, User
-from src.services.resume_render import detect_resume_orphans
+from resumer_core.render import detect_resume_orphans
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 

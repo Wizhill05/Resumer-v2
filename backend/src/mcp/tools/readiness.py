@@ -23,7 +23,7 @@ from src.services.readiness import (
     select_viable_split,
     split_availability,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 
 async def list_templates_handler() -> dict[str, Any]:

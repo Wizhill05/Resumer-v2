@@ -4,15 +4,15 @@ from pathlib import Path
 from typing import Any
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup, escape
-from src.core.config import settings
-from src.schemas.template import TemplateManifest
+from resumer_core.config import get_config
+from resumer_core.schemas.template import TemplateManifest
 
 
 class TemplateRegistryService:
     @staticmethod
     def list_templates() -> list[TemplateManifest]:
         templates = []
-        templates_dir = settings.TEMPLATES_DIR
+        templates_dir = get_config().templates_dir
         if not templates_dir.exists():
             return []
 
@@ -32,7 +32,7 @@ class TemplateRegistryService:
 
     @staticmethod
     def get_template_manifest(template_id: str) -> TemplateManifest | None:
-        manifest_path = settings.TEMPLATES_DIR / template_id / "manifest.json"
+        manifest_path = get_config().templates_dir / template_id / "manifest.json"
         if not manifest_path.exists():
             return None
         try:
@@ -44,7 +44,7 @@ class TemplateRegistryService:
 
     @staticmethod
     def get_template_html(template_id: str) -> str | None:
-        template_path = settings.TEMPLATES_DIR / template_id / "template.jinja2"
+        template_path = get_config().templates_dir / template_id / "template.jinja2"
         if not template_path.exists():
             return None
         try:
@@ -56,12 +56,13 @@ class TemplateRegistryService:
     def get_jinja_env(template_id: str) -> Environment | None:
         """Return a Jinja2 Environment with FileSystemLoader rooted at templates dir.
         Supports {% include %} for loading style.css and other partials."""
-        template_dir = settings.TEMPLATES_DIR / template_id
+        templates_dir = get_config().templates_dir
+        template_dir = templates_dir / template_id
         if not template_dir.exists():
             return None
         # Root loader at templates/ so includes like 'personal-classic/style.css' resolve
         env = Environment(
-            loader=FileSystemLoader(str(settings.TEMPLATES_DIR)),
+            loader=FileSystemLoader(str(templates_dir)),
             autoescape=False,
         )
         

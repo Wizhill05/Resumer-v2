@@ -23,7 +23,7 @@ from src.schemas.pipeline import (
     TailoredProject,
     TailoredProjectBatch,
 )
-from src.services.resume_render import render_resume_html
+from resumer_core.render import render_resume_html
 from src.services.resume_retailor import retailor_resume_with_project
 
 
@@ -625,7 +625,7 @@ def test_regression_long_unbroken_tokens_wrapping_and_overflow_detection():
     """(4) Long unbroken body/skills/bullet strings wrap safely via overflow-wrap: anywhere;
     when wrapping cannot prevent horizontal overflow, check_horizontal_overflow flags it,
     and fit_and_render_pdf / detect_resume_orphans flags fits_target=False."""
-    from src.services.resume_render import check_horizontal_overflow
+    from resumer_core.render import check_horizontal_overflow
 
     style_css = (settings.TEMPLATES_DIR / "professional-sans" / "style.css").read_text(encoding="utf-8")
     assert "overflow-wrap: anywhere;" in style_css
@@ -1119,7 +1119,7 @@ async def test_exhausted_fallback_preserves_third_bullet_through_compiled_graph(
 
 def test_regression_horizontal_overflow_preserves_real_page_count():
     """(5) Horizontal overflow preserves real PDF page count and flags has_horizontal_overflow independently."""
-    from src.services.font_fit import find_best_font_size
+    from resumer_core.font_fit import find_best_font_size
 
     # Simulate an oracle where page_count=1 at all font sizes, but horizontal overflow is True
     def fake_render(fs: float):
