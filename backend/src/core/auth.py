@@ -206,26 +206,26 @@ async def _get_authenticated_user(
 
 
 async def get_current_user(
-    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ) -> User:
     return await _get_authenticated_user(request, credentials, db)
 
 
 async def get_web_session_user(
-    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ) -> User:
     return await _get_authenticated_user(request, credentials, db, web_session_required=True)
 
 
 async def get_current_admin(
-    request: Request,
     user: User = Depends(get_current_user),
+    request: Request = None,
 ) -> User:
-    if getattr(request.state, "cli_token_id", None) is not None:
+    if request is not None and getattr(request.state, "cli_token_id", None) is not None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=WEB_SESSION_REQUIRED_DETAIL,

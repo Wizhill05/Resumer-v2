@@ -267,7 +267,7 @@ async def push_sync_profile(
         payload = SyncProfilePushRequest.model_validate_json(raw_body)
     except ValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=exc.errors(),
         )
 
@@ -555,7 +555,7 @@ async def push_sync_generation(
     manifest_obj = TemplateRegistryService.get_template_manifest(payload.template_id)
     if manifest_obj is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Unknown template_id: {payload.template_id}",
         )
 
