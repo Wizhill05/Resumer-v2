@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "resumer"
+version = "0.1.0"
+description = "Local-first, agent-first résumé engine, CLI, and stdio MCP server."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Aryan Singh" }]
+dependencies = [
+    "resumer-core==0.1.0",
+    "mcp>=1.10",
+    "httpx>=0.27",
+    "tomlkit>=0.12",
+]
+
+[project.scripts]
+resumer = "resumer.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.uv.sources]
+resumer-core = { path = "../resumer-core", editable = true }
+
+[tool.hatch.build]
+artifacts = [
+    "src/resumer/skills/**/SKILL.md",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/resumer"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
