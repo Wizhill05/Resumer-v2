@@ -15,6 +15,14 @@ class Generation(Base):
     __table_args__ = (
         # History list / summary: per-user, newest first (keyset order).
         Index("ix_generations_user_created", "user_id", text("created_at DESC"), text("id DESC")),
+        Index(
+            "uq_generations_user_local_id",
+            "user_id",
+            "local_id",
+            unique=True,
+            postgresql_where=text("local_id IS NOT NULL"),
+            sqlite_where=text("local_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -32,6 +40,7 @@ class Generation(Base):
     model_used: Mapped[str] = mapped_column(String, default="unknown")
     inference_source: Mapped[str] = mapped_column(String, nullable=False, default="server", server_default="server")
     client_model: Mapped[str | None] = mapped_column(String)
+    local_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String, default="pending")
     error_message: Mapped[str | None] = mapped_column(Text)
     pdf_storage_key: Mapped[str | None] = mapped_column(String)

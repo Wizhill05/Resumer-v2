@@ -102,7 +102,11 @@ async def client(async_db: AsyncSession):
 
 
 def bearer(user: User) -> dict:
-    token = jose_jwt.encode({"sub": str(user.id), "email": user.email}, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    token = jose_jwt.encode(
+        {"sub": str(user.id), "email": user.email, "provider": user.provider or "credentials"},
+        settings.JWT_SECRET,
+        algorithm=settings.JWT_ALGORITHM,
+    )
     return {"Authorization": f"Bearer {token}"}
 
 

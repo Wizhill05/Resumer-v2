@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     LLM_CONFIG_REFRESH_SECONDS: int = 30
     LLM_MAX_OUTPUT_TOKENS: int = Field(default=8192, ge=256, le=32768)
     FRONTEND_URL: str = "http://localhost:3000"
-    BACKEND_URL: str = ""
+    BACKEND_URL: str = "https://api.resumer.buzz"
     FILE_LINK_TTL_HOURS: int = 168  # 7 days default
     ADMIN_EMAILS: str = "admin@example.com,user@example.com"
     DEFAULT_DAILY_CAP: int = 5

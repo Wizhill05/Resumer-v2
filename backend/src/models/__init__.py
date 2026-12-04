@@ -4,6 +4,7 @@ from src.models.generation import Generation, GenerationLog, UserRateLimit, Prom
 from src.models.llm import LlmEndpoint, LlmRoleAssignment
 from src.models.identity import UserIdentity, GithubToken, GithubLinkState, EmailVerification
 from src.models.oauth import OAuthClient, OAuthAuthorizationCode, OAuthRefreshToken
+from src.models.cli_auth import CliDeviceCode, CliToken
 
 __all__ = [
     "Base",
@@ -24,6 +25,8 @@ __all__ = [
     "OAuthClient",
     "OAuthAuthorizationCode",
     "OAuthRefreshToken",
+    "CliDeviceCode",
+    "CliToken",
     "UserIdentity",
     "GithubToken",
     "GithubLinkState",
