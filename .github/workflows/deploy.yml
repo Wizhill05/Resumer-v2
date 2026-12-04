@@ -6,12 +6,14 @@ on:
       - main
     paths:
       - "backend/**"
+      - "packages/resumer-core/**"
       - "frontend/**"
       - "docker-compose.yml"
       - ".github/workflows/deploy.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "packages/resumer-core/**"
       - "frontend/**"
       - "docker-compose.yml"
       - ".github/workflows/deploy.yml"
@@ -27,8 +29,8 @@ jobs:
       matrix:
         service:
           - name: backend
-            context: ./backend
-            dockerfile: ./backend/Dockerfile
+            context: .
+            dockerfile: backend/Dockerfile
           - name: frontend
             context: ./frontend
             dockerfile: ./frontend/Dockerfile

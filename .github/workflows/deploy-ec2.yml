@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "backend/**"
+      - "packages/resumer-core/**"
       - "docker-compose.yml"
       - ".github/workflows/deploy-ec2.yml"
   workflow_dispatch:
@@ -40,8 +41,8 @@ jobs:
           services:
             backend:
               build:
-                context: ${GITHUB_WORKSPACE}/backend
-                dockerfile: Dockerfile
+                context: ${GITHUB_WORKSPACE}
+                dockerfile: backend/Dockerfile
           YAML
           docker compose -f docker-compose.yml -f "$override" build backend
           docker compose -f docker-compose.yml -f "$override" up -d --no-build backend
