@@ -414,8 +414,8 @@ async def test_sync_generations_push_idempotency_quota_isolation_and_list(
         return b"%PDF-1.4 rendered", FakeFitResult(font_size=10.25, page_count=1, fits_target=True)
 
     monkeypatch.setattr("src.api.generation.StorageService", FakeStorage)
-    monkeypatch.setattr("src.services.resume_render.fit_and_render_pdf", fake_fit_and_render)
-    monkeypatch.setattr("src.services.pdfium.render_thumbnail", lambda pdf: b"WEBP-THUMB")
+    monkeypatch.setattr("resumer_core.render.fit_and_render_pdf", fake_fit_and_render)
+    monkeypatch.setattr("resumer_core.pdfium.render_thumbnail", lambda pdf: b"WEBP-THUMB")
 
     push_body = {
         "local_id": "local_run_001",
