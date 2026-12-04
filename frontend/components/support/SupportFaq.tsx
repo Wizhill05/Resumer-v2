@@ -23,7 +23,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do I use Résumer with an AI agent?",
-    a: "Visit agents.resumer.buzz and run `uvx resumer setup` (or paste the single-agent prompt into Claude Code, Codex, Cursor, OpenCode, or Antigravity). Run `resumer login` whenever you want to sync across devices.",
+    a: "Visit agents.resumer.buzz and run `uvx agent-resumer setup` (or paste the single-agent prompt into Claude Code, Codex, Cursor, OpenCode, or Antigravity). Run `resumer login` whenever you want to sync across devices.",
   },
 ]
 

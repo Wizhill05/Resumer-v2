@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "resumer"
+name = "agent-resumer"
 version = "0.1.0"
 description = "Local-first, agent-first résumé engine, CLI, and stdio MCP server."
 readme = "README.md"
@@ -20,6 +20,8 @@ dependencies = [
 
 [project.scripts]
 resumer = "resumer.cli:main"
+# `uvx agent-resumer ...` runs the script named after the distribution.
+agent-resumer = "resumer.cli:main"
 
 [dependency-groups]
 dev = [

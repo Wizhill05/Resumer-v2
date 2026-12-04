@@ -92,7 +92,7 @@ def test_detect_agents_via_path_binary(tmp_path: Path) -> None:
 
 def test_resolve_mcp_command_normal_vs_ephemeral(tmp_path: Path) -> None:
     # No resumer on PATH -> uvx fallback
-    assert resolve_mcp_command({"PATH": ""}) == ("uvx", ["resumer", "mcp"])
+    assert resolve_mcp_command({"PATH": ""}) == ("uvx", ["agent-resumer", "mcp"])
 
     # Normal permanent install on PATH -> absolute path
     good_bin = tmp_path / "usr_local_bin"
@@ -102,12 +102,12 @@ def test_resolve_mcp_command_normal_vs_ephemeral(tmp_path: Path) -> None:
     # Inside .cache/uv -> uvx fallback
     uv_cache_bin = tmp_path / ".cache" / "uv" / "tools" / "resumer" / "bin"
     _make_executable(uv_cache_bin / "resumer")
-    assert resolve_mcp_command({"PATH": str(uv_cache_bin)}) == ("uvx", ["resumer", "mcp"])
+    assert resolve_mcp_command({"PATH": str(uv_cache_bin)}) == ("uvx", ["agent-resumer", "mcp"])
 
     # Inside archive-v0 -> uvx fallback
     archive_bin = tmp_path / "archive-v0" / "abc123" / "bin"
     _make_executable(archive_bin / "resumer")
-    assert resolve_mcp_command({"PATH": str(archive_bin)}) == ("uvx", ["resumer", "mcp"])
+    assert resolve_mcp_command({"PATH": str(archive_bin)}) == ("uvx", ["agent-resumer", "mcp"])
 
     # Inside custom UV_CACHE_DIR -> uvx fallback
     custom_cache = tmp_path / "my_custom_cache"
@@ -115,7 +115,7 @@ def test_resolve_mcp_command_normal_vs_ephemeral(tmp_path: Path) -> None:
     _make_executable(custom_bin / "resumer")
     assert resolve_mcp_command(
         {"PATH": str(custom_bin), "UV_CACHE_DIR": str(custom_cache)}
-    ) == ("uvx", ["resumer", "mcp"])
+    ) == ("uvx", ["agent-resumer", "mcp"])
 
 
 def test_claude_code_install_reinstall_backup_and_uninstall(tmp_path: Path) -> None:
@@ -132,7 +132,7 @@ def test_claude_code_install_reinstall_backup_and_uninstall(tmp_path: Path) -> N
     }
     cfg.write_text(json.dumps(original, indent=2) + "\n", encoding="utf-8")
 
-    change1 = agent.install(home, env, "uvx", ["resumer", "mcp"])
+    change1 = agent.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert change1.status == "updated"
     bpath = backup_path_for(cfg)
     assert change1.backup_path == bpath
@@ -144,12 +144,12 @@ def test_claude_code_install_reinstall_backup_and_uninstall(tmp_path: Path) -> N
     assert updated["mcpServers"]["resumer"] == {
         "type": "stdio",
         "command": "uvx",
-        "args": ["resumer", "mcp"],
+        "args": ["agent-resumer", "mcp"],
         "env": {},
     }
 
     # Re-install with identical command is idempotent
-    change2 = agent.install(home, env, "uvx", ["resumer", "mcp"])
+    change2 = agent.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert change2.status == "unchanged"
 
     # Update with different command keeps FIRST backup intact
@@ -184,7 +184,7 @@ def test_codex_toml_preserves_comments_and_other_tables(tmp_path: Path) -> None:
     )
     cfg.write_text(initial_toml, encoding="utf-8")
 
-    c1 = agent.install(home, env, "uvx", ["resumer", "mcp"])
+    c1 = agent.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert c1.status == "updated"
     assert backup_path_for(cfg).read_text(encoding="utf-8") == initial_toml
 
@@ -195,10 +195,10 @@ def test_codex_toml_preserves_comments_and_other_tables(tmp_path: Path) -> None:
     assert parsed["model"] == "o4-mini"
     assert parsed["mcp_servers"]["github"]["command"] == "gh-mcp"
     assert parsed["mcp_servers"]["resumer"]["command"] == "uvx"
-    assert list(parsed["mcp_servers"]["resumer"]["args"]) == ["resumer", "mcp"]
+    assert list(parsed["mcp_servers"]["resumer"]["args"]) == ["agent-resumer", "mcp"]
 
     # Idempotent re-install
-    c2 = agent.install(home, env, "uvx", ["resumer", "mcp"])
+    c2 = agent.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert c2.status == "unchanged"
 
     # Uninstall removes only resumer, preserving comments and github
@@ -219,25 +219,25 @@ def test_cursor_opencode_antigravity_install_and_uninstall(tmp_path: Path) -> No
 
     # Cursor (new file -> no backup)
     cursor = get_agent("cursor")
-    c_res = cursor.install(home, env, "uvx", ["resumer", "mcp"])
+    c_res = cursor.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert c_res.status == "created"
     assert c_res.backup_path is None
     assert not backup_path_for(c_res.path).exists()
     assert json.loads(c_res.path.read_text(encoding="utf-8")) == {
-        "mcpServers": {"resumer": {"command": "uvx", "args": ["resumer", "mcp"]}}
+        "mcpServers": {"resumer": {"command": "uvx", "args": ["agent-resumer", "mcp"]}}
     }
     assert cursor.skills_dir(home, env) == home / ".agents" / "skills"
     assert cursor.remove(home, env).status == "removed"
 
     # OpenCode
     opencode = get_agent("opencode")
-    o_res = opencode.install(home, env, "uvx", ["resumer", "mcp"])
+    o_res = opencode.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert o_res.status == "created"
     assert json.loads(o_res.path.read_text(encoding="utf-8")) == {
         "mcp": {
             "resumer": {
                 "type": "local",
-                "command": ["uvx", "resumer", "mcp"],
+                "command": ["uvx", "agent-resumer", "mcp"],
                 "enabled": True,
             }
         }
@@ -246,12 +246,12 @@ def test_cursor_opencode_antigravity_install_and_uninstall(tmp_path: Path) -> No
 
     # Antigravity
     anti = get_agent("antigravity")
-    a_res = anti.install(home, env, "uvx", ["resumer", "mcp"])
+    a_res = anti.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert a_res.status == "created"
     assert a_res.path == home / ".gemini" / "config" / "mcp_config.json"
     assert anti.skills_dir(home, env) == home / ".gemini" / "config" / "skills"
     assert json.loads(a_res.path.read_text(encoding="utf-8")) == {
-        "mcpServers": {"resumer": {"command": "uvx", "args": ["resumer", "mcp"]}}
+        "mcpServers": {"resumer": {"command": "uvx", "args": ["agent-resumer", "mcp"]}}
     }
     assert anti.remove(home, env).status == "removed"
 
@@ -266,7 +266,7 @@ def test_opencode_jsonc_only_manual_fallback(tmp_path: Path) -> None:
     original_content = "// user comments\n{\n  \"theme\": \"dark\"\n}\n"
     jsonc_path.write_text(original_content, encoding="utf-8")
 
-    res = agent.install(home, env, "uvx", ["resumer", "mcp"])
+    res = agent.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert res.status == "manual"
     assert res.path == jsonc_path
     assert res.snippet is not None
@@ -290,7 +290,7 @@ def test_invalid_json_and_toml_manual_fallback(tmp_path: Path) -> None:
     bad_json = "{ not valid json"
     c_path.write_text(bad_json, encoding="utf-8")
 
-    c_res = cursor.install(home, env, "uvx", ["resumer", "mcp"])
+    c_res = cursor.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert c_res.status == "manual"
     assert c_res.snippet is not None
     assert c_path.read_text(encoding="utf-8") == bad_json
@@ -303,7 +303,7 @@ def test_invalid_json_and_toml_manual_fallback(tmp_path: Path) -> None:
     bad_toml = "[mcp_servers\nbroken = "
     t_path.write_text(bad_toml, encoding="utf-8")
 
-    t_res = codex.install(home, env, "uvx", ["resumer", "mcp"])
+    t_res = codex.install(home, env, "uvx", ["agent-resumer", "mcp"])
     assert t_res.status == "manual"
     assert t_res.snippet is not None
     assert t_path.read_text(encoding="utf-8") == bad_toml
@@ -311,7 +311,7 @@ def test_invalid_json_and_toml_manual_fallback(tmp_path: Path) -> None:
 
 
 def test_resolve_mcp_command_uv_tool_install_and_absolute_uvx(tmp_path: Path) -> None:
-    # `uv tool install resumer` lives under share/uv/tools: a stable install, not an ephemeral uvx env.
+    # `uv tool install agent-resumer` lives under share/uv/tools: a stable install, not an ephemeral uvx env.
     tool_bin = tmp_path / ".local" / "share" / "uv" / "tools" / "resumer" / "bin"
     tool_exe = _make_executable(tool_bin / "resumer")
     assert resolve_mcp_command({"PATH": str(tool_bin)}) == (str(tool_exe), ["mcp"])
@@ -323,7 +323,7 @@ def test_resolve_mcp_command_uv_tool_install_and_absolute_uvx(tmp_path: Path) ->
     archive_bin = tmp_path / "archive-v0" / "abc" / "bin"
     _make_executable(archive_bin / "resumer")
     path = os.pathsep.join([str(archive_bin), str(uv_bin)])
-    assert resolve_mcp_command({"PATH": path}) == (str(uvx_exe), ["resumer", "mcp"])
+    assert resolve_mcp_command({"PATH": path}) == (str(uvx_exe), ["agent-resumer", "mcp"])
 
 
 def test_empty_json_config_is_treated_as_empty_object(tmp_path: Path) -> None:
@@ -333,10 +333,10 @@ def test_empty_json_config_is_treated_as_empty_object(tmp_path: Path) -> None:
     cfg.parent.mkdir(parents=True)
     cfg.write_text("", encoding="utf-8")
     agent = get_agent("antigravity")
-    change = agent.install(home, {"PATH": ""}, "uvx", ["resumer", "mcp"])
+    change = agent.install(home, {"PATH": ""}, "uvx", ["agent-resumer", "mcp"])
     assert change.status == "updated"
     assert json.loads(cfg.read_text(encoding="utf-8")) == {
-        "mcpServers": {"resumer": {"command": "uvx", "args": ["resumer", "mcp"]}}
+        "mcpServers": {"resumer": {"command": "uvx", "args": ["agent-resumer", "mcp"]}}
     }
     assert Path(f"{cfg}.resumer.backup").read_text(encoding="utf-8") == ""
     assert agent.remove(home, {"PATH": ""}).status == "removed"

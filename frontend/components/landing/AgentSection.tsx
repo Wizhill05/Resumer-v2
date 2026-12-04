@@ -26,7 +26,7 @@ export function AgentSection() {
           <AgentMarks />
         </div>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--fluid-ink-soft)] sm:text-base dark:text-zinc-300">
-          Run <code className="font-mono font-semibold">uvx resumer setup</code> once. Your coding agent uses its own model over local stdio MCP with full access to your repos and zero quota — while Résumer enforces 1-page ATS layout, orphan checks, and optional cloud sync.
+          Run <code className="font-mono font-semibold">uvx agent-resumer setup</code> once. Your coding agent uses its own model over local stdio MCP with full access to your repos and zero quota — while Résumer enforces 1-page ATS layout, orphan checks, and optional cloud sync.
         </p>
         <div className="mt-8">
           <a

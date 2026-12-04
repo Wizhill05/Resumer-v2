@@ -46,7 +46,7 @@ export default function AgentsOgImage() {
         </div>
 
         <div style={{ display: "flex", gap: 32, fontSize: 24, color: INK_SOFT }}>
-          <span>uvx resumer setup</span>
+          <span>uvx agent-resumer setup</span>
           <span>·</span>
           <span>Stdio MCP + CLI</span>
           <span>·</span>

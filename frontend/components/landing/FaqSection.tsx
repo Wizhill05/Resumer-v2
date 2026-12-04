@@ -36,7 +36,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "Can my AI agent build résumés for me?",
-    a: "Yes. Run uvx resumer setup once to install the local stdio MCP server and bundled skills for Claude Code, Codex, Cursor, OpenCode, or Antigravity. Your agent writes drafts using its own model with zero quota, while Résumer enforces 1-page ATS layout and optional cloud sync.",
+    a: "Yes. Run uvx agent-resumer setup once to install the local stdio MCP server and bundled skills for Claude Code, Codex, Cursor, OpenCode, or Antigravity. Your agent writes drafts using its own model with zero quota, while Résumer enforces 1-page ATS layout and optional cloud sync.",
     link: { href: AGENTS_SITE_URL, label: "Set up your agent" },
   },
   {

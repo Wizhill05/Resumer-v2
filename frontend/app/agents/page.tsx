@@ -11,7 +11,7 @@ import { AGENTS_SITE_URL, ORGANIZATION_NODE, SITE_NAME, SITE_URL, jsonLd } from 
 
 const AGENTS_TITLE = "resumer — Local-First Agentic Resume Builder (MCP & CLI)"
 const AGENTS_DESCRIPTION =
-  "Run Résumer locally with your coding agent's own model. One-command setup (uvx resumer setup) for Claude Code, Codex, Cursor, OpenCode, and Antigravity — zero quota, deterministic ATS PDFs, and optional cloud sync."
+  "Run Résumer locally with your coding agent's own model. One-command setup (uvx agent-resumer setup) for Claude Code, Codex, Cursor, OpenCode, and Antigravity — zero quota, deterministic ATS PDFs, and optional cloud sync."
 
 const AGENTS_OG_IMAGE = {
   url: `${AGENTS_SITE_URL}/opengraph-image`,
@@ -57,7 +57,7 @@ const structuredData = {
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       featureList: [
         "Local stdio MCP server (resumer mcp)",
-        "One-command multi-agent installer (uvx resumer setup)",
+        "One-command multi-agent installer (uvx agent-resumer setup)",
         "Bundled skills: resumer-tailor, resumer-profile-builder, resumer-review",
         "Deterministic layout evaluation, orphan detection, and PNG preview",
         "Optional cloud sync and 5/day hosted fallback via --cloud",

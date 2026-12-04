@@ -70,7 +70,7 @@ def resolve_mcp_command(
     """Resolve the (command, args) pair to invoke `resumer mcp`.
 
     Uses the absolute path to `resumer` when found on PATH outside uv cache/ephemeral
-    directories; otherwise falls back to `("uvx", ["resumer", "mcp"])`.
+    directories; otherwise falls back to `("uvx", ["agent-resumer", "mcp"])`.
     """
     active_env = os.environ if env is None else env
     path_env = active_env.get("PATH", "")
@@ -83,8 +83,8 @@ def resolve_mcp_command(
     # PATH that lacks ~/.local/bin, so pin uvx's absolute path when we can see it.
     uvx = shutil.which("uvx", path=path_env) if path_env else None
     if uvx and not _is_ephemeral_uv_path(os.path.abspath(uvx), active_env):
-        return (os.path.abspath(uvx), ["resumer", "mcp"])
-    return ("uvx", ["resumer", "mcp"])
+        return (os.path.abspath(uvx), ["agent-resumer", "mcp"])
+    return ("uvx", ["agent-resumer", "mcp"])
 
 
 def _atomic_write_text(path: Path, text: str) -> None:

@@ -110,7 +110,7 @@ docs/agentic-redesign/DESIGN.md     # this file
 
 No root uv workspace: `backend/uv.lock` and `packages/resumer/uv.lock` stay independent. Both use
 `[tool.uv.sources] resumer-core = { path = "../resumer-core" | "../packages/resumer-core", editable = true }`.
-For PyPI, `resumer` pins `resumer-core==<same version>`. Versions start at `0.1.0`.
+For PyPI, the `agent-resumer` distribution (console scripts `resumer` and `agent-resumer`) pins `resumer-core==<same version>`. Versions start at `0.1.0`.
 
 `resumer-core` runtime deps: `pydantic>=2.7`, `jinja2`, `markupsafe`, `weasyprint>=68` (`URLFetcher`), `pypdfium2>=4`,
 `Pillow>=10`. Python `>=3.11`. Package data includes `templates/**` except `**/arial32.exe` and extracted `Arial*.TTF` (wheel and sdist).
@@ -525,8 +525,8 @@ libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation`, MSYS2/GTK runtime on Windows
 
 - Command resolution: if `shutil.which("resumer")` resolves to a path outside uv's cache/ephemeral
   dirs (`archive-v*`, `.cache/uv/`, `Caches/uv/`, `uv/cache/`, `$UV_CACHE_DIR`; a `uv tool install` under
-  `share/uv/tools` counts as stable), use `[abs_path, "mcp"]`; otherwise use `uvx resumer mcp`
-  (`command=<absolute uvx path when found on PATH, else "uvx">, args=["resumer","mcp"]`). The absolute
+  `share/uv/tools` counts as stable), use `[abs_path, "mcp"]`; otherwise use `uvx agent-resumer mcp`
+  (`command=<absolute uvx path when found on PATH, else "uvx">, args=["agent-resumer","mcp"]`). The absolute
   path matters for GUI-launched agents whose PATH lacks `~/.local/bin`.
 - OpenCode: if only `opencode.jsonc` exists, do not rewrite it. Print the exact snippet to add and mark
   the agent "manual".
@@ -644,8 +644,8 @@ the remote MCP (retired); frontend pages (separate thread, section 9).
     code-entry box), expired, already decided, success ("Return to your terminal").
   - Account settings, "Connected devices": `GET /cli-auth/tokens`, with revoke → `DELETE /cli-auth/tokens/{id}`.
 - **Landing page `agents.resumer.buzz`:**
-  - One-line install: `uvx resumer setup` (or `pipx install resumer && resumer setup`).
-  - Per-agent "paste this into your agent" prompts that run `uvx resumer setup --agent <claude-code|codex|cursor|opencode|antigravity> --yes`
+  - One-line install: `uvx agent-resumer setup` (or `pipx install agent-resumer && resumer setup`).
+  - Per-agent "paste this into your agent" prompts that run `uvx agent-resumer setup --agent <claude-code|codex|cursor|opencode|antigravity> --yes`
     and then ask the agent to run `resumer doctor`.
   - Plus a privacy/telemetry blurb (4.6), the 5/day hosted generation note (`--cloud`), and BYOK.
 - **Remove:** `app/connect/own-model/*`, `app/oauth/authorize/*`, the agent/MCP connector page

@@ -1,4 +1,4 @@
-# resumer
+# agent-resumer
 
 Local-first, agent-first résumé tailoring engine, CLI, and stdio MCP server.
 
@@ -7,20 +7,20 @@ Local-first, agent-first résumé tailoring engine, CLI, and stdio MCP server.
 Run the interactive setup wizard to connect `resumer` to your coding agents (Claude Code, Codex, Cursor, OpenCode, Antigravity) and install the bundled skills:
 
 ```bash
-uvx resumer setup
+uvx agent-resumer setup
 ```
 
 Or install permanently with `pipx`:
 
 ```bash
-pipx install resumer
+pipx install agent-resumer
 resumer setup
 ```
 
 To configure a single agent non-interactively (touching only that agent's config and skills directory):
 
 ```bash
-uvx resumer setup --agent claude-code --yes
+uvx agent-resumer setup --agent claude-code --yes
 ```
 
 ## What It Does

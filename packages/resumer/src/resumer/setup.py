@@ -506,13 +506,13 @@ def export_plugin(kind: str, dest: Path | str) -> dict[str, Any]:
 
     mcp_entry: dict[str, Any] = {
         "command": "uvx",
-        "args": ["resumer", "mcp"],
+        "args": ["agent-resumer", "mcp"],
     }
     if normalized == "claude":
         mcp_entry = {
             "type": "stdio",
             "command": "uvx",
-            "args": ["resumer", "mcp"],
+            "args": ["agent-resumer", "mcp"],
             "env": {},
         }
 

@@ -52,7 +52,7 @@ const AGENT_OPTIONS: AgentOption[] = [
 ]
 
 function buildAgentPrompt(agent: AgentOption): string {
-  return `Install and configure the local resumer MCP server and skills for ${agent.label} only by running:\n\nuvx resumer setup --agent ${agent.id} --yes && uvx resumer doctor\n\nKeep the setup scoped strictly to ${agent.label} (do not modify any other agent's config files). Report any resumer doctor warnings, then confirm when you're ready to build or tailor my résumé.`
+  return `Install and configure the local resumer MCP server and skills for ${agent.label} only by running:\n\nuvx agent-resumer setup --agent ${agent.id} --yes && uvx agent-resumer doctor\n\nKeep the setup scoped strictly to ${agent.label} (do not modify any other agent's config files). Report any resumer doctor warnings, then confirm when you're ready to build or tailor my résumé.`
 }
 
 function CopyButton({
@@ -177,11 +177,11 @@ export function QuickStartSwitcher() {
               <div className="flex min-w-0 items-center gap-2.5 font-mono text-sm sm:text-[15px]">
                 <span className="select-none text-ember" aria-hidden="true">$</span>
                 <code className="overflow-x-auto whitespace-nowrap font-semibold">
-                  uvx resumer setup
+                  uvx agent-resumer setup
                 </code>
               </div>
               <CopyButton
-                value="uvx resumer setup"
+                value="uvx agent-resumer setup"
                 label="Copy command"
                 className="self-end border-zinc-700 bg-zinc-900 text-zinc-100 hover:border-ember hover:text-white sm:self-auto"
               />
@@ -194,10 +194,10 @@ export function QuickStartSwitcher() {
                   Or via pipx:
                 </span>
                 <code className="overflow-x-auto whitespace-nowrap font-semibold text-ink">
-                  pipx install resumer &amp;&amp; resumer setup
+                  pipx install agent-resumer &amp;&amp; resumer setup
                 </code>
               </div>
-              <CopyButton value="pipx install resumer && resumer setup" label="Copy" />
+              <CopyButton value="pipx install agent-resumer && resumer setup" label="Copy" />
             </div>
           </div>
 
