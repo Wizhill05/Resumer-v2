@@ -99,6 +99,16 @@ def _atomic_write_text(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def load_json_config_text(text: str) -> Any:
+    """Parse an agent's JSON config; an empty or whitespace-only file counts as `{}`.
+
+    Antigravity creates a 0-byte `mcp_config.json` on first run, which is not invalid user data.
+    """
+    if not text.strip():
+        return {}
+    return json.loads(text)
+
+
 def backup_path_for(path: Path) -> Path:
     """Return the `.resumer.backup` sibling path for a config file."""
     return Path(f"{path}{BACKUP_SUFFIX}")
@@ -227,7 +237,7 @@ def _install_json_mcp(
     data: dict[str, Any]
     if existed:
         try:
-            parsed = json.loads(path.read_text(encoding="utf-8"))
+            parsed = load_json_config_text(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError) as exc:
             return ConfigChange(
                 agent_id=agent_id,
@@ -322,7 +332,7 @@ def _remove_json_mcp(
         )
 
     try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
+        parsed = load_json_config_text(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
         return ConfigChange(
             agent_id=agent_id,

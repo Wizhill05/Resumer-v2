@@ -23,6 +23,7 @@ from resumer.agents import (
     backup_path_for,
     detect_agents,
     get_agent,
+    load_json_config_text,
     resolve_mcp_command,
 )
 
@@ -215,7 +216,7 @@ def _inspect_agent_plan(
         if agent.config_format == "toml":
             parsed: Any = tomlkit.parse(raw_text)
         else:
-            parsed = json.loads(raw_text)
+            parsed = load_json_config_text(raw_text)
     except (OSError, json.JSONDecodeError, TOMLKitError) as exc:
         reason = f"Existing {path.name} is invalid {agent.config_format.upper()} ({exc}); edit manually."
         step = ManualStep(

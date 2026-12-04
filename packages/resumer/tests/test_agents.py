@@ -324,3 +324,19 @@ def test_resolve_mcp_command_uv_tool_install_and_absolute_uvx(tmp_path: Path) ->
     _make_executable(archive_bin / "resumer")
     path = os.pathsep.join([str(archive_bin), str(uv_bin)])
     assert resolve_mcp_command({"PATH": path}) == (str(uvx_exe), ["resumer", "mcp"])
+
+
+def test_empty_json_config_is_treated_as_empty_object(tmp_path: Path) -> None:
+    """Antigravity creates a 0-byte ~/.gemini/config/mcp_config.json; setup must fill it in."""
+    home = tmp_path / "home"
+    cfg = home / ".gemini" / "config" / "mcp_config.json"
+    cfg.parent.mkdir(parents=True)
+    cfg.write_text("", encoding="utf-8")
+    agent = get_agent("antigravity")
+    change = agent.install(home, {"PATH": ""}, "uvx", ["resumer", "mcp"])
+    assert change.status == "updated"
+    assert json.loads(cfg.read_text(encoding="utf-8")) == {
+        "mcpServers": {"resumer": {"command": "uvx", "args": ["resumer", "mcp"]}}
+    }
+    assert Path(f"{cfg}.resumer.backup").read_text(encoding="utf-8") == ""
+    assert agent.remove(home, {"PATH": ""}).status == "removed"

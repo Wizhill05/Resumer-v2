@@ -105,7 +105,9 @@ def test_telemetry_allowlist_and_disable_flags(tmp_path: Path, monkeypatch: pyte
         # Disabled flags
         assert telemetry.telemetry_status(store, env={"RESUMER_TELEMETRY": "0", "RESUMER_POSTHOG_KEY": "k"})[0] is False
         assert telemetry.telemetry_status(store, env={"DO_NOT_TRACK": "1", "RESUMER_POSTHOG_KEY": "k"})[0] is False
-        assert telemetry.telemetry_status(store, env={})[0] is False
+        # The public project key is baked in; an explicit empty override disables sending.
+        assert telemetry.telemetry_status(store, env={"RESUMER_POSTHOG_KEY": ""})[0] is False
+        assert telemetry.get_posthog_key({}).startswith("phc_")
 
         store.set_kv("telemetry_enabled", False)
         assert telemetry.telemetry_status(store, env={"RESUMER_POSTHOG_KEY": "k"})[0] is False

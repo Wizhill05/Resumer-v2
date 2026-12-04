@@ -17,7 +17,9 @@ if TYPE_CHECKING:
     from resumer.store import LocalStore
 
 DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com"
-DEFAULT_POSTHOG_KEY = ""
+# Public, write-only PostHog project token (project 594342): the same key resumer.buzz ships in
+# its browser bundle and the backend sends with. Override with RESUMER_POSTHOG_KEY ("" disables).
+DEFAULT_POSTHOG_KEY = "phc_w7fFGNdR2jZHWpvkgCokY3QTptxTqCWGMLKJetAXehdB"
 _TEMPLATE_ID_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 
 COMMON_PROPERTIES_ALLOWLIST: frozenset[str] = frozenset(
