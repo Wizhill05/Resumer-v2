@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.auth import get_current_user, get_optional_user
+from src.core.auth import WEB_SESSION_REQUIRED_DETAIL, get_current_user, get_optional_user
 from src.core.client_ip import trusted_client_ip
 from src.core.config import settings
 from src.core.database import get_db
@@ -89,6 +89,10 @@ async def get_support_user(request: Request, user: User | None = Depends(get_opt
     Authorization header; the proxy's internal token is not a user token and is ignored.
     """
     if user is not None:
+        # Admins act on other users' tickets here, and CLI tokens must never carry admin
+        # powers (DESIGN 3.3). Ordinary users keep CLI-token access to their own tickets.
+        if getattr(request.state, "cli_token_id", None) is not None and is_admin(user):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, WEB_SESSION_REQUIRED_DETAIL)
         return user
     authorization = request.headers.get("Authorization") or ""
     scheme, _, credentials = authorization.partition(" ")

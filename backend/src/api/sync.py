@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import uuid
@@ -268,7 +269,7 @@ async def push_sync_profile(
     except ValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc.errors(),
+            detail=exc.errors(include_url=False, include_context=False),
         )
 
     current_doc, _ = await _load_profile_document(db, user.id)
@@ -573,7 +574,9 @@ async def push_sync_generation(
     }
 
     gen_id = uuid.uuid4()
-    rendered = render_and_upload_resume_artifacts(
+    # WeasyPrint font fitting takes seconds; keep it off the event loop.
+    rendered = await asyncio.to_thread(
+        render_and_upload_resume_artifacts,
         gen_id=gen_id,
         template_id=payload.template_id,
         profile_data=profile_data,

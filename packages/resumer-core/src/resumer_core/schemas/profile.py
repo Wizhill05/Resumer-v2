@@ -317,6 +317,9 @@ class ImportApplyRequest(BaseModel):
 # ── Canonical ProfileDocument v1 & revision (shared by backend and CLI) ──────
 
 MAX_PROFILE_SYNC_BYTES = 1_048_576  # 1 MB
+# Enforced on sync pushes only (see backend SyncProfilePushRequest), never on documents loaded
+# from storage: the web /profile* routes impose no per-field or per-section limits, so the
+# document mirrors those rules exactly and a web-created profile always round-trips.
 MAX_SECTION_ENTRIES = 100
 
 
@@ -328,21 +331,21 @@ def _coerce_list_non_null(v: Any) -> list[str]:
 
 
 class ProfileContact(BaseModel):
-    full_name: str | None = Field(default=None, max_length=200)
-    email: str | None = Field(default=None, max_length=320)
-    phone: str | None = Field(default=None, max_length=60)
-    location: str | None = Field(default=None, max_length=200)
-    linkedin_url: str | None = Field(default=None, max_length=500)
-    github_url: str | None = Field(default=None, max_length=500)
-    portfolio_url: str | None = Field(default=None, max_length=500)
-    subtitle: str | None = Field(default=None, max_length=200)
+    full_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    location: str | None = None
+    linkedin_url: str | None = None
+    github_url: str | None = None
+    portfolio_url: str | None = None
+    subtitle: str | None = None
 
 
 class SyncExperience(BaseModel):
     id: str = Field(..., min_length=1, max_length=128)
-    role: str = Field(..., min_length=1, max_length=200)
-    organization: str = Field(..., min_length=1, max_length=200)
-    location: str | None = Field(default=None, max_length=200)
+    role: str = ...
+    organization: str = ...
+    location: str | None = None
     start_date: date | None = None
     end_date: date | None = None
     bullet_points: list[str] = Field(default_factory=list)
@@ -361,11 +364,11 @@ class SyncExperience(BaseModel):
 
 class SyncProject(BaseModel):
     id: str = Field(..., min_length=1, max_length=128)
-    name: str = Field(..., min_length=1, max_length=200)
-    description: str | None = Field(default=None, max_length=4000)
+    name: str = ...
+    description: str | None = None
     technologies: list[str] = Field(default_factory=list)
-    github_url: str | None = Field(default=None, max_length=500)
-    live_url: str | None = Field(default=None, max_length=500)
+    github_url: str | None = None
+    live_url: str | None = None
     start_date: date | None = None
     end_date: date | None = None
     bullet_points: list[str] = Field(default_factory=list)
@@ -384,12 +387,12 @@ class SyncProject(BaseModel):
 
 class SyncEducation(BaseModel):
     id: str = Field(..., min_length=1, max_length=128)
-    degree: str = Field(..., min_length=1, max_length=200)
-    institution: str = Field(..., min_length=1, max_length=200)
-    location: str | None = Field(default=None, max_length=200)
+    degree: str = ...
+    institution: str = ...
+    location: str | None = None
     start_date: date | None = None
     end_date: date | None = None
-    gpa: str | None = Field(default=None, max_length=40)
+    gpa: str | None = None
     coursework: list[str] = Field(default_factory=list)
     sort_order: int = 0
 
@@ -406,9 +409,9 @@ class SyncEducation(BaseModel):
 
 class SyncExtracurricular(BaseModel):
     id: str = Field(..., min_length=1, max_length=128)
-    title: str = Field(..., min_length=1, max_length=200)
-    organization: str | None = Field(default=None, max_length=200)
-    description: str | None = Field(default=None, max_length=4000)
+    title: str = ...
+    organization: str | None = None
+    description: str | None = None
     start_date: date | None = None
     end_date: date | None = None
     bullet_points: list[str] = Field(default_factory=list)
@@ -428,12 +431,12 @@ class SyncExtracurricular(BaseModel):
 class ProfileDocument(BaseModel):
     schema_version: Literal[1] = 1
     contact: ProfileContact = Field(default_factory=ProfileContact)
-    summary: str | None = Field(default=None, max_length=5000)
+    summary: str | None = None
     skills: list[str] = Field(default_factory=list)
-    experiences: list[SyncExperience] = Field(default_factory=list, max_length=MAX_SECTION_ENTRIES)
-    projects: list[SyncProject] = Field(default_factory=list, max_length=MAX_SECTION_ENTRIES)
-    education: list[SyncEducation] = Field(default_factory=list, max_length=MAX_SECTION_ENTRIES)
-    extracurriculars: list[SyncExtracurricular] = Field(default_factory=list, max_length=MAX_SECTION_ENTRIES)
+    experiences: list[SyncExperience] = Field(default_factory=list)
+    projects: list[SyncProject] = Field(default_factory=list)
+    education: list[SyncEducation] = Field(default_factory=list)
+    extracurriculars: list[SyncExtracurricular] = Field(default_factory=list)
 
     @field_validator("skills", mode="before")
     @classmethod

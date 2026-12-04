@@ -244,6 +244,16 @@ async def test_cli_token_rejected_on_web_session_and_admin_routes(
         assert res.status_code == 403, f"GET {path} returned {res.status_code}: {res.text}"
         assert res.json()["detail"]["code"] == "web_session_required"
 
+    # Support routes grant admins access to every ticket; an admin's CLI token must not.
+    ticket_path = f"/feedback/support/{uuid.uuid4()}"
+    for method, path, body in [
+        ("GET", ticket_path, None),
+        ("POST", f"{ticket_path}/messages", {"message": "hello"}),
+    ]:
+        res = await client.request(method, path, json=body, headers=headers)
+        assert res.status_code == 403, f"{method} {path} returned {res.status_code}: {res.text}"
+        assert res.json()["detail"]["code"] == "web_session_required"
+
 
 async def test_cli_token_header_only_and_revoked_and_pending_deletion(
     client: AsyncClient, async_db: AsyncSession

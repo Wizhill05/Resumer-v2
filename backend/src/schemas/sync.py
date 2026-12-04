@@ -32,6 +32,16 @@ class SyncProfilePushRequest(BaseModel):
     force: bool = False
     document: ProfileDocument
 
+    @field_validator("document")
+    @classmethod
+    def limit_section_sizes(cls, v: ProfileDocument) -> ProfileDocument:
+        # Applied to pushes only. Documents loaded from the database are never capped, so an
+        # existing web profile always reads back, even one that is larger than a push may be.
+        for section in ("experiences", "projects", "education", "extracurriculars"):
+            if len(getattr(v, section)) > MAX_SECTION_ENTRIES:
+                raise ValueError(f"{section} has more than {MAX_SECTION_ENTRIES} entries")
+        return v
+
 
 class SyncProfileStats(BaseModel):
     created: int

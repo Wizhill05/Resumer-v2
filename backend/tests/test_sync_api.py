@@ -399,6 +399,39 @@ async def test_profile_sync_foreign_and_invalid_id_reassignment_and_limits(
     assert res_big.json()["detail"]["code"] == "payload_too_large"
 
 
+async def test_profile_sync_reads_and_round_trips_web_profiles_without_sync_limits(
+    client: AsyncClient, async_db: AsyncSession
+):
+    """/profile* sets no length limits, so legacy web data (empty or very long strings, >100 rows)
+    must read back over /sync and push back unchanged. Regression: these used to 500."""
+    user, headers = await make_user_with_cli_token(async_db, email="legacy@example.com")
+    async_db.add(Profile(user_id=user.id, full_name="L" * 400, summary="s" * 9000, skills=["Python"]))
+    async_db.add(UserExperience(user_id=user.id, role="Engineer", organization="", bullet_points=["b"]))
+    async_db.add(UserProject(user_id=user.id, name="P" * 300, description="d" * 6000))
+    for i in range(101):
+        async_db.add(UserEducation(user_id=user.id, degree=f"Degree {i}", institution="Uni", sort_order=i))
+    await async_db.commit()
+
+    res = await client.get("/sync/profile", headers=headers)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["document"]["experiences"][0]["organization"] == ""
+    assert len(body["document"]["education"]) == 101
+
+    # An unchanged pull -> push round trip within the push cap is accepted.
+    doc = body["document"]
+    doc["education"] = doc["education"][:100]
+    res_push = await client.post(
+        "/sync/profile",
+        json={"base_revision": body["revision"], "force": False, "document": doc},
+        headers=headers,
+    )
+    assert res_push.status_code == 200, res_push.text
+    stored = res_push.json()["document"]
+    assert stored["contact"]["full_name"] == "L" * 400
+    assert stored["projects"][0]["description"] == "d" * 6000
+
+
 # ── Generations Sync ──────────────────────────────────────────────────────────
 
 
