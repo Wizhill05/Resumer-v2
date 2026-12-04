@@ -52,7 +52,7 @@ const AGENT_OPTIONS: AgentOption[] = [
 ]
 
 function buildAgentPrompt(agent: AgentOption): string {
-  return `Install and configure the local resumer MCP server and skills for ${agent.label} only by running:\n\nuvx resumer setup --agent ${agent.id} --yes && resumer doctor\n\nKeep the setup scoped strictly to ${agent.label} (do not modify any other agent's config files). Report any resumer doctor warnings, then confirm when you're ready to build or tailor my résumé.`
+  return `Install and configure the local resumer MCP server and skills for ${agent.label} only by running:\n\nuvx resumer setup --agent ${agent.id} --yes && uvx resumer doctor\n\nKeep the setup scoped strictly to ${agent.label} (do not modify any other agent's config files). Report any resumer doctor warnings, then confirm when you're ready to build or tailor my résumé.`
 }
 
 function CopyButton({

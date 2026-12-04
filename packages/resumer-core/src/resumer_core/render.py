@@ -54,6 +54,9 @@ def safe_url_fetcher(url: str, *args: Any, **kwargs: Any) -> Any:
     return URLFetcher(allowed_protocols=("file", "data"), allow_redirects=False).fetch(url)
 
 
+safe_url_fetcher._fail_on_errors = False  # type: ignore[attr-defined]
+
+
 def render_document_at(
     *,
     template_id: str,

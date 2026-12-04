@@ -34,7 +34,7 @@ SKILL_NAMES: tuple[str, ...] = (
 
 PLUGIN_KINDS: tuple[str, ...] = ("claude", "codex", "cursor")
 PLUGIN_AUTHOR = "Aryan Singh"
-PLUGIN_HOMEPAGE = "https://resumer.buzz"
+PLUGIN_HOMEPAGE = "https://agents.resumer.buzz"
 PLUGIN_DESCRIPTION = "Local-first résumé tailoring, profile building, and layout review."
 
 DEFAULT_TELEMETRY_NOTICE = (
