@@ -13,7 +13,9 @@ import tomlkit
 from tomlkit.exceptions import TOMLKitError
 
 BACKUP_SUFFIX = ".resumer.backup"
-EPHEMERAL_PATH_MARKERS = ("/uv/", "archive-v", ".cache/uv")
+# Where uv keeps throwaway `uvx` environments (Linux, macOS, Windows). `uv tool install` puts
+# stable executables under `.../share/uv/tools/...`, which must NOT count as ephemeral.
+EPHEMERAL_PATH_MARKERS = ("archive-v", ".cache/uv/", "/Caches/uv/", "/uv/cache/")
 
 
 @dataclass(frozen=True)
@@ -77,6 +79,11 @@ def resolve_mcp_command(
         abs_path = os.path.abspath(found)
         if not _is_ephemeral_uv_path(abs_path, active_env):
             return (abs_path, ["mcp"])
+    # GUI-launched agents (Cursor, Antigravity, desktop apps on macOS) often start with a minimal
+    # PATH that lacks ~/.local/bin, so pin uvx's absolute path when we can see it.
+    uvx = shutil.which("uvx", path=path_env) if path_env else None
+    if uvx and not _is_ephemeral_uv_path(os.path.abspath(uvx), active_env):
+        return (os.path.abspath(uvx), ["resumer", "mcp"])
     return ("uvx", ["resumer", "mcp"])
 
 

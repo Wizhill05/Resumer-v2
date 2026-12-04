@@ -112,8 +112,8 @@ No root uv workspace: `backend/uv.lock` and `packages/resumer/uv.lock` stay inde
 `[tool.uv.sources] resumer-core = { path = "../resumer-core" | "../packages/resumer-core", editable = true }`.
 For PyPI, `resumer` pins `resumer-core==<same version>`. Versions start at `0.1.0`.
 
-`resumer-core` runtime deps: `pydantic>=2.7`, `jinja2`, `markupsafe`, `weasyprint>=62`, `pypdfium2>=4`,
-`Pillow>=10`. Python `>=3.11`. Package data includes `templates/**` except `**/arial32.exe`.
+`resumer-core` runtime deps: `pydantic>=2.7`, `jinja2`, `markupsafe`, `weasyprint>=68` (`URLFetcher`), `pypdfium2>=4`,
+`Pillow>=10`. Python `>=3.11`. Package data includes `templates/**` except `**/arial32.exe` and extracted `Arial*.TTF` (wheel and sdist).
 
 ## 2. Phase 1: `resumer-core` + backend rewiring (Builder A)
 
@@ -321,8 +321,10 @@ the caller's or is already revoked.
 - Sections are ordered by `sort_order`, then `id`. Lists are never null (`[]`).
 - `revision` = sha256 hex of the canonical JSON of the document: `json.dumps(doc, sort_keys=True,
   separators=(",", ":"), ensure_ascii=False)`. Ids and sort_order are included. No DB column is needed.
-- Validation reuses the existing profile pydantic limits (same max lengths/URL rules as `/profile*`).
-  At most 100 entries per section. Request body at most 1 MB → 413.
+- Validation reuses the existing profile rules (same as `/profile*`, which set no per-field length
+  limits; required strings must be present but may be empty). Pushes are capped at 100 entries per section
+  and a 1 MB request body (→ 413). Documents read from the database are never capped, so every existing
+  web profile reads back and round-trips.
 - `resumer_core.schemas.profile` exposes `ProfileDocument` (pydantic) and `profile_revision(doc) -> str`,
   so the backend and the CLI compute identical revisions.
 
@@ -522,7 +524,10 @@ libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation`, MSYS2/GTK runtime on Windows
 | `antigravity` | `~/.gemini/config`, or `antigravity` | `~/.gemini/config/mcp_config.json` | `mcpServers.resumer = {"command":C,"args":A}` | `~/.gemini/config/skills` |
 
 - Command resolution: if `shutil.which("resumer")` resolves to a path outside uv's cache/ephemeral
-  dirs, use `[abs_path, "mcp"]`; otherwise use `uvx resumer mcp` (`command="uvx", args=["resumer","mcp"]`).
+  dirs (`archive-v*`, `.cache/uv/`, `Caches/uv/`, `uv/cache/`, `$UV_CACHE_DIR`; a `uv tool install` under
+  `share/uv/tools` counts as stable), use `[abs_path, "mcp"]`; otherwise use `uvx resumer mcp`
+  (`command=<absolute uvx path when found on PATH, else "uvx">, args=["resumer","mcp"]`). The absolute
+  path matters for GUI-launched agents whose PATH lacks `~/.local/bin`.
 - OpenCode: if only `opencode.jsonc` exists, do not rewrite it. Print the exact snippet to add and mark
   the agent "manual".
 - JSON files: parse, set only our key, and write back with 2-space indent. If the file is invalid JSON, do not

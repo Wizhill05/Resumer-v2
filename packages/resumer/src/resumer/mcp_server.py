@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import inspect
 import json
+import logging
 import os
 from pathlib import Path
 from time import perf_counter
@@ -215,4 +216,8 @@ def run_stdio_server(
 ) -> None:
     """Run the `resumer` MCP server over stdio."""
     server = create_mcp_server(home=home, env=env)
+    # The server's logging setup is INFO-level; WeasyPrint and fontTools then log every render
+    # step and glyph subset to stderr, which floods agent MCP logs. Keep only their warnings.
+    for noisy in ("weasyprint", "fontTools"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     server.run(transport="stdio")

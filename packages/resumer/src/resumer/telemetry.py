@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import sys
 import threading
 from typing import TYPE_CHECKING, Any, Mapping, TextIO
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
 
 DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com"
 DEFAULT_POSTHOG_KEY = ""
+_TEMPLATE_ID_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 
 COMMON_PROPERTIES_ALLOWLIST: frozenset[str] = frozenset(
     {
@@ -141,6 +143,11 @@ def build_event_payload(
             continue
         if key == "$process_person_profile":
             props[key] = False
+            continue
+        if key == "template_id" and not (
+            isinstance(value, str) and _TEMPLATE_ID_RE.fullmatch(value)
+        ):
+            # `--template` is free user input; only template-id-shaped values may leave the machine.
             continue
         props[key] = _sanitize_scalar(value)
 

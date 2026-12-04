@@ -299,6 +299,7 @@ def test_run_calls_optional_doctor_and_telemetry_when_present(
 
     fake_telemetry = types.ModuleType("resumer.telemetry")
     fake_telemetry.notice_text = lambda: "CUSTOM TELEMETRY NOTICE"  # type: ignore[attr-defined]
+    fake_telemetry.telemetry_status = lambda store, env=None: (True, "enabled")  # type: ignore[attr-defined]
 
     monkeypatch.setitem(sys.modules, "resumer.doctor", fake_doctor)
     monkeypatch.setitem(sys.modules, "resumer.telemetry", fake_telemetry)
@@ -311,3 +312,14 @@ def test_run_calls_optional_doctor_and_telemetry_when_present(
     assert any("doctor: all checks passed" in line for line in output)
     assert any("CUSTOM TELEMETRY NOTICE" in line for line in output)
 
+
+
+def test_setup_does_not_claim_telemetry_is_on_when_disabled(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    output: list[str] = []
+    args = _parse_args(["--agent", "claude-code", "--yes"])
+    env = {"PATH": "", "DO_NOT_TRACK": "1", "RESUMER_HOME": str(tmp_path / "r")}
+    assert run(args, home=home, env=env, output_fn=output.append, is_tty=False) == 0
+    assert not any("telemetry is enabled" in line for line in output)
+    assert any(line.startswith("Telemetry: off (disabled via DO_NOT_TRACK=1)") for line in output)

@@ -52,7 +52,11 @@ class ModelSpec:
 
 
 def _ollama_host(env: Mapping[str, str]) -> str:
-    return (env.get("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST).strip().rstrip("/")
+    host = (env.get("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST).strip().rstrip("/")
+    # Ollama itself accepts OLLAMA_HOST without a scheme (e.g. "0.0.0.0:11434" or "127.0.0.1").
+    if "://" not in host:
+        host = f"http://{host}"
+    return host
 
 
 def _ollama_reachable(
@@ -180,18 +184,22 @@ def _call_openai_compatible(
     system_prompt: str,
     messages: list[dict[str, str]],
     transport: httpx.BaseTransport | None = None,
-    timeout: float = 120.0,
+    timeout: float = 300.0,
+    temperature: float | None = None,
 ) -> str:
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    payload = {
+    payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": system_prompt}, *messages],
         "response_format": {"type": "json_object"},
-        "temperature": 0.2,
     }
+    # OpenAI's GPT-5 reasoning models reject non-default temperatures and Gemini 3 recommends the
+    # default, so only send one where the caller asks (local Ollama models).
+    if temperature is not None:
+        payload["temperature"] = temperature
     try:
         with httpx.Client(transport=transport, timeout=timeout) as client:
             resp = client.post(url, headers=headers, json=payload)
@@ -222,19 +230,20 @@ def _call_anthropic(
     system_prompt: str,
     messages: list[dict[str, str]],
     transport: httpx.BaseTransport | None = None,
-    timeout: float = 120.0,
+    timeout: float = 300.0,
 ) -> str:
     headers = {
         "Content-Type": "application/json",
         "x-api-key": api_key,
         "anthropic-version": "2023-06-01",
     }
+    # No sampling params: current Claude models (e.g. claude-sonnet-5-5) return 400 for a
+    # non-default temperature. Thinking is on by default, so leave headroom beyond the ~3k-token draft.
     payload = {
         "model": model,
-        "max_tokens": 4096,
+        "max_tokens": 16000,
         "system": system_prompt,
         "messages": messages,
-        "temperature": 0.2,
     }
     try:
         with httpx.Client(transport=transport, timeout=timeout) as client:
@@ -263,7 +272,7 @@ def invoke_json_chat(
     system_prompt: str,
     messages: list[dict[str, str]],
     transport: httpx.BaseTransport | None = None,
-    timeout: float = 120.0,
+    timeout: float = 300.0,
 ) -> dict[str, Any]:
     """Send a chat turn to the configured provider and parse its JSON object response."""
     if spec.provider == "anthropic":
@@ -306,6 +315,7 @@ def invoke_json_chat(
             messages=messages,
             transport=transport,
             timeout=timeout,
+            temperature=0.2,
         )
     else:
         raise LLMError("invalid_model", f"Unsupported provider: {spec.provider}")

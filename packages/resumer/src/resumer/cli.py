@@ -932,6 +932,11 @@ def main(
     except tools.ToolError as exc:
         error_code = exc.code
         exit_code = _error_exit(exc.code, exc.message, as_json=as_json, exit_code=1, details=exc.details)
+    except CloudError as exc:
+        # Cloud calls outside a tool wrapper (e.g. `generate --cloud` polling/downloads) must not
+        # surface as a traceback, which would also break `--json` consumers.
+        error_code = exc.code
+        exit_code = _error_exit(exc.code, str(exc), as_json=as_json, exit_code=1, details=exc.detail)
     finally:
         duration_ms = int((perf_counter() - started) * 1000)
         capture_event(
@@ -945,6 +950,8 @@ def main(
                 "duration_ms": duration_ms,
                 "template_id": getattr(args, "template", None),
             },
+            # The process exits right after this; give the daemon sender up to 0.5 s.
+            wait=True,
         )
         store.close()
 

@@ -450,3 +450,72 @@ def test_cli_subprocess_entrypoint(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0
     assert "resumer 0.1.0" in proc.stdout
+
+
+def test_provider_payloads_omit_unsupported_sampling_params() -> None:
+    """claude-sonnet-5-5 and GPT-5 models reject non-default temperatures with HTTP 400."""
+    from resumer.llm import ModelSpec, invoke_json_chat
+
+    seen: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        if request.url.host == "api.anthropic.com":
+            return httpx.Response(200, json={"content": [{"type": "text", "text": '{"ok": true}'}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": true}'}}]})
+
+    transport = httpx.MockTransport(handler)
+    kwargs = {"system_prompt": "Return JSON.", "messages": [{"role": "user", "content": "JSON please"}], "transport": transport}
+    invoke_json_chat(ModelSpec("anthropic", "claude-sonnet-5-5", api_key="k"), **kwargs)
+    invoke_json_chat(ModelSpec("openai", "gpt-5.1", api_key="k"), **kwargs)
+    invoke_json_chat(ModelSpec("ollama", "llama3.3", base_url="http://localhost:11434"), **kwargs)
+
+    anthropic_body, openai_body, ollama_body = seen
+    assert "temperature" not in anthropic_body and anthropic_body["max_tokens"] >= 16000
+    assert "temperature" not in openai_body
+    assert ollama_body["temperature"] == 0.2
+
+
+def test_ollama_host_without_scheme_is_normalized() -> None:
+    from resumer.llm import _ollama_host
+
+    assert _ollama_host({"OLLAMA_HOST": "0.0.0.0:11434"}) == "http://0.0.0.0:11434"
+    assert _ollama_host({"OLLAMA_HOST": "https://ollama.example/"}) == "https://ollama.example"
+
+
+def test_telemetry_drops_non_template_shaped_template_ids() -> None:
+    ok = telemetry.build_event_payload(
+        "cli_command", distinct_id="d", api_key="k", properties={"template_id": "personal-classic"}, env={}
+    )
+    assert ok is not None and ok["properties"]["template_id"] == "personal-classic"
+    bad = telemetry.build_event_payload(
+        "cli_command", distinct_id="d", api_key="k", properties={"template_id": "/home/me/My Resume.json"}, env={}
+    )
+    assert bad is not None and "template_id" not in bad["properties"]
+
+
+def test_cli_generate_cloud_network_error_is_a_json_error_not_a_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "r"
+    env = {"RESUMER_HOME": str(home), "RESUMER_TELEMETRY": "0", "PATH": ""}
+    save_credentials(home, Credentials(api_url="https://api.resumer.buzz", token="rsm_tok"))
+    monkeypatch.setattr(cli.time, "sleep", lambda _s: None)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST" and request.url.path == "/sync/profile":
+            body = json.loads(request.content)
+            return httpx.Response(200, json={"revision": "rev-1", "updated_at": None, "document": body["document"], "stats": {}})
+        if request.method == "POST" and request.url.path == "/generate":
+            return httpx.Response(200, json={"id": "cloud-g2", "status": "pending", "created_at": "2026-01-01T00:00:00Z"})
+        raise httpx.ConnectError("connection reset", request=request)
+
+    code = cli.main(
+        ["generate", "--cloud", "--jd", "Backend engineer", "--prefer", "local", "--json"],
+        home=home,
+        env=env,
+        cloud_client_factory=lambda url, tok: CloudClient(api_url=url, token=tok, transport=httpx.MockTransport(handler)),
+    )
+    assert code == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["ok"] is False and out["error"]["code"] == "network_error"

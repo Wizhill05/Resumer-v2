@@ -572,7 +572,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--json",
         action="store_true",
-        default=False,
+        # SUPPRESS keeps a top-level `resumer --json setup` from being reset to False here.
+        default=argparse.SUPPRESS,
         help="Output machine-readable JSON.",
     )
 
@@ -607,13 +608,29 @@ def _run_optional_doctor(echo: Callable[[str], Any]) -> bool | None:
         return None
 
 
-def _get_telemetry_notice() -> str:
+def _get_telemetry_notice(home: Path, env: Mapping[str, str]) -> str:
+    """Return the telemetry line for setup: the notice when enabled, else the actual status.
+
+    Printing "telemetry is enabled" to someone who set RESUMER_TELEMETRY=0, DO_NOT_TRACK=1, or ran
+    `resumer telemetry off` would be wrong, so this checks the same switches capture_event does.
+    """
     try:
-        from resumer.telemetry import notice_text
+        from resumer.store import LocalStore
+        from resumer.telemetry import notice_text, telemetry_status
     except ImportError:
         return DEFAULT_TELEMETRY_NOTICE
     try:
-        return str(notice_text())
+        resumer_home = Path(env["RESUMER_HOME"]) if env.get("RESUMER_HOME") else home / ".resumer"
+        # Only read an existing store: setup must not create files outside the agents' configs.
+        if (resumer_home / "resumer.db").exists():
+            store = LocalStore(resumer_home, env=env)
+            try:
+                enabled, reason = telemetry_status(store, env=env)
+            finally:
+                store.close()
+        else:
+            enabled, reason = telemetry_status(None, env=env)
+        return str(notice_text()) if enabled else f"Telemetry: off ({reason})."
     except Exception:
         return DEFAULT_TELEMETRY_NOTICE
 
@@ -765,7 +782,7 @@ def run(
 
     doctor_ok: bool | None = None
     doctor_lines: list[str] = []
-    notice = _get_telemetry_notice()
+    notice = _get_telemetry_notice(active_home, active_env)
 
     if not uninstall:
         if as_json:

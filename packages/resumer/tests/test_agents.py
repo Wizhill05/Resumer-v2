@@ -308,3 +308,19 @@ def test_invalid_json_and_toml_manual_fallback(tmp_path: Path) -> None:
     assert t_res.snippet is not None
     assert t_path.read_text(encoding="utf-8") == bad_toml
     assert not backup_path_for(t_path).exists()
+
+
+def test_resolve_mcp_command_uv_tool_install_and_absolute_uvx(tmp_path: Path) -> None:
+    # `uv tool install resumer` lives under share/uv/tools: a stable install, not an ephemeral uvx env.
+    tool_bin = tmp_path / ".local" / "share" / "uv" / "tools" / "resumer" / "bin"
+    tool_exe = _make_executable(tool_bin / "resumer")
+    assert resolve_mcp_command({"PATH": str(tool_bin)}) == (str(tool_exe), ["mcp"])
+
+    # No stable resumer, but uvx is visible: pin its absolute path so GUI-launched agents with a
+    # minimal PATH can still start the server.
+    uv_bin = tmp_path / "opt" / "bin"
+    uvx_exe = _make_executable(uv_bin / "uvx")
+    archive_bin = tmp_path / "archive-v0" / "abc" / "bin"
+    _make_executable(archive_bin / "resumer")
+    path = os.pathsep.join([str(archive_bin), str(uv_bin)])
+    assert resolve_mcp_command({"PATH": path}) == (str(uvx_exe), ["resumer", "mcp"])
