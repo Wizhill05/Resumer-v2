@@ -17,16 +17,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from src.core.config import settings
-from src.services.font_fit import FontFitResult, find_best_font_size
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.config import get_config
+from resumer_core.font_fit import FontFitResult, find_best_font_size
+from resumer_core.templates import TemplateRegistryService
 
 
 # ── WeasyPrint resource fetching (SSRF guard) ────────────────────────────────
 
 
 def _inside_templates_dir(path: Path) -> bool:
-    root = Path(settings.TEMPLATES_DIR).resolve()
+    root = Path(get_config().templates_dir).resolve()
     try:
         path.resolve().relative_to(root)
     except (ValueError, OSError, RuntimeError):
@@ -39,7 +39,7 @@ def safe_url_fetcher(url: str, *args: Any, **kwargs: Any) -> Any:
 
     Résumé text can come from users and from MCP clients, so a stray ``<img src="http://...">`` or a
     CSS ``url()`` must never make the server fetch a network or local file. Allowed: ``data:`` URIs and
-    ``file://`` URLs that resolve inside ``settings.TEMPLATES_DIR`` (fonts, icons). Everything else
+    ``file://`` URLs that resolve inside ``get_config().templates_dir`` (fonts, icons). Everything else
     raises, which WeasyPrint reports as a warning and skips the resource. Pass it to every ``HTML(...)``.
     """
     from weasyprint.urls import URLFetcher  # type: ignore[import-untyped]
@@ -77,7 +77,7 @@ def render_document_at(
     if html is None:
         raise ValueError(f"Template '{template_id}' render failed at {font_size}pt.")
     return HTML(
-        string=html, base_url=str(settings.TEMPLATES_DIR / template_id), url_fetcher=safe_url_fetcher
+        string=html, base_url=str(get_config().templates_dir / template_id), url_fetcher=safe_url_fetcher
     ).render()
 
 
@@ -136,7 +136,7 @@ def render_resume_pdf(
     if html is None:
         raise ValueError(f"Template '{template_id}' not found or render failed.")
 
-    font_base_url = str(settings.TEMPLATES_DIR / template_id)
+    font_base_url = str(get_config().templates_dir / template_id)
     doc = HTML(string=html, base_url=font_base_url, url_fetcher=safe_url_fetcher).render()
     pdf_bytes = doc.write_pdf()
     page_count = len(doc.pages)
@@ -682,7 +682,7 @@ def detect_resume_orphans(
 
     target_pages: int = manifest.get("target_pages", 1)
     page_margin_mm: float = manifest.get("page_margin_mm", 15.0)
-    font_base_url = str(settings.TEMPLATES_DIR / template_id)
+    font_base_url = str(get_config().templates_dir / template_id)
 
     doc = None
     effective_font_size: float = font_size or manifest.get("max_font_size", 10.0)

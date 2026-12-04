@@ -3,15 +3,23 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any, Sequence
+
 from fastapi import HTTPException, status
 
-from src.core.config import settings
-from src.models.user import User
-from src.schemas.template import (
+from resumer_core.layout import (
+    get_generation_section_order,
+    resolve_section_order as _core_resolve_section_order,
+    validate_section_order as _core_validate_section_order,
+)
+from resumer_core.pdfium import render_page_images
+from resumer_core.render import fit_and_render_pdf
+from resumer_core.schemas.template import (
     DEFAULT_SECTION_ORDER,
     SECTION_IDS,
     TemplateManifest,
 )
+from src.core.config import settings
+from src.models.user import User
 
 
 def validate_section_order(
@@ -20,59 +28,15 @@ def validate_section_order(
 ) -> list[str]:
     """Validate that section_order is an exact permutation of supported_sections.
 
-    Raises HTTPException(422) for:
-    - non-list / non-sequence input
-    - duplicate section IDs
-    - unknown section IDs
-    - missing section IDs
-    - extra section IDs
+    Wraps resumer_core.layout.validate_section_order, raising HTTPException(422).
     """
-    if section_order is None or not isinstance(section_order, (list, tuple)):
+    try:
+        return _core_validate_section_order(section_order, supported_sections)
+    except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="section_order must be a list of section identifiers",
-        )
-
-    expected_set = set(supported_sections)
-    if len(section_order) != len(expected_set):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=(
-                f"section_order must contain exactly {len(expected_set)} sections, "
-                f"got {len(section_order)}"
-            ),
-        )
-
-    seen: set[str] = set()
-    for sid in section_order:
-        if not isinstance(sid, str):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Invalid section identifier type: {type(sid).__name__}",
-            )
-        if sid not in expected_set:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=(
-                    f"Unknown section identifier '{sid}'. "
-                    f"Supported section IDs: {sorted(expected_set)}"
-                ),
-            )
-        if sid in seen:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Duplicate section identifier '{sid}'",
-            )
-        seen.add(sid)
-
-    missing = expected_set - seen
-    if missing:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Missing required section identifiers: {sorted(missing)}",
-        )
-
-    return list(section_order)
+            detail=str(exc),
+        ) from exc
 
 
 def resolve_section_order(
@@ -87,57 +51,19 @@ def resolve_section_order(
     3. Template's default section order
     4. Historical default section order
     """
-    if manifest is None:
-        from src.template_registry.service import TemplateRegistryService
-        manifest = TemplateRegistryService.get_template_manifest(template_id)
-
-    supported = (
-        manifest.default_section_order
-        if manifest and manifest.default_section_order
-        else DEFAULT_SECTION_ORDER
-    )
-
-    # 1. Explicit requested order
-    if explicit_order is not None:
-        return validate_section_order(explicit_order, supported)
-
-    # 2. Saved user preference for this template
-    if user and user.preferred_section_orders:
-        pref = user.preferred_section_orders.get(template_id)
-        if pref:
-            try:
-                return validate_section_order(pref, supported)
-            except HTTPException:
-                pass
-
-    # 3. Template default
-    if manifest and manifest.default_section_order:
-        return list(manifest.default_section_order)
-
-    # 4. Historical default
-    return list(DEFAULT_SECTION_ORDER)
-
-
-def get_generation_section_order(
-    generation_section_order: Sequence[str] | None,
-    template_id: str = "personal-classic",
-) -> list[str]:
-    """Resolve section order for an existing generation.
-
-    Legacy null values always resolve to template/historical default,
-    NEVER to the user's current saved preference.
-    """
-    if generation_section_order:
-        try:
-            return validate_section_order(generation_section_order)
-        except HTTPException:
-            pass
-
-    from src.template_registry.service import TemplateRegistryService
-    manifest = TemplateRegistryService.get_template_manifest(template_id)
-    if manifest and manifest.default_section_order:
-        return list(manifest.default_section_order)
-    return list(DEFAULT_SECTION_ORDER)
+    preferred_orders = user.preferred_section_orders if user else None
+    try:
+        return _core_resolve_section_order(
+            explicit_order=explicit_order,
+            preferred_orders=preferred_orders,
+            template_id=template_id,
+            manifest=manifest,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
 
 
 def save_user_template_layout(
@@ -194,9 +120,6 @@ def render_template_preview_pages(
     Does NOT require a generation DB record or consume LLM credits.
     Returns (page_images, fit_result, effective_section_order).
     """
-    from src.services.pdfium import render_page_images
-    from src.services.resume_render import fit_and_render_pdf
-
     sample_data = load_sample_resume_fixture("dario-altman")
     profile = sample_data.get("profile", {})
     resume = sample_data.get("resume", {})
@@ -218,3 +141,15 @@ def render_template_preview_pages(
     page_images = render_page_images(pdf_bytes, scale=scale)
 
     return page_images, fit_result, effective_order
+
+
+__all__ = [
+    "DEFAULT_SECTION_ORDER",
+    "SECTION_IDS",
+    "get_generation_section_order",
+    "load_sample_resume_fixture",
+    "render_template_preview_pages",
+    "resolve_section_order",
+    "save_user_template_layout",
+    "validate_section_order",
+]

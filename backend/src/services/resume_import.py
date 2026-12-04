@@ -2,7 +2,7 @@ from contextlib import closing
 import asyncio
 import re
 
-from src.services.pdfium import open_pdf
+from resumer_core.pdfium import open_pdf
 from fastapi import HTTPException, UploadFile, status
 from langchain_core.prompts import ChatPromptTemplate
 from sqlalchemy import select

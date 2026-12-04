@@ -13,7 +13,7 @@ from sqlalchemy import select, func, delete, desc, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from langchain_core.prompts import ChatPromptTemplate
 
-from src.services.resume_render import safe_url_fetcher
+from resumer_core.render import safe_url_fetcher
 from src.core.auth import get_current_admin
 from src.core.config import settings
 from src.core.database import AsyncSessionLocal, get_db
@@ -35,7 +35,7 @@ from src.services.support import ReplyCreate
 from src.pipeline.nodes import invoke_with_fallback
 from src.services import posthog_insights
 from src.services.llm_config import llm_config_service
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 logger = logging.getLogger(__name__)
 

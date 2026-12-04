@@ -25,7 +25,7 @@ from src.schemas.profile import (
 )
 from src.schemas.generation import UserDefaultsOut, UserDefaultsUpdate
 from src.services.readiness import assess_profile, readiness_next_steps, split_availability
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 

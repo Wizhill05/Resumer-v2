@@ -1,7 +1,7 @@
 """Unit tests for font_fit.py — uses fake oracle, no WeasyPrint required."""
 
 import pytest
-from src.services.font_fit import FontFitResult, find_best_font_size, quantize_font_range
+from resumer_core.font_fit import FontFitResult, find_best_font_size, quantize_font_range
 
 
 # ── quantize_font_range ────────────────────────────────────────────────────────

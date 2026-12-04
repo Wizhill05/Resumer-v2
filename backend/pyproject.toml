@@ -29,7 +29,11 @@ dependencies = [
     "pywebpush>=2.0.0",
     "mcp>=2.0.0",
     "posthog>=7.0,<8",
+    "resumer-core",
 ]
+
+[tool.uv.sources]
+resumer-core = { path = "../packages/resumer-core", editable = true }
 
 [dependency-groups]
 dev = [

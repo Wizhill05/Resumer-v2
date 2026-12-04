@@ -260,6 +260,7 @@ dependencies = [
     { name = "pywebpush" },
     { name = "requests" },
     { name = "resend" },
+    { name = "resumer-core" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn", extra = ["standard"] },
     { name = "weasyprint" },
@@ -296,6 +297,7 @@ requires-dist = [
     { name = "pywebpush", specifier = ">=2.0.0" },
     { name = "requests", specifier = ">=2.32.0" },
     { name = "resend", specifier = ">=2.0.0" },
+    { name = "resumer-core", editable = "../packages/resumer-core" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.51" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.49.0" },
     { name = "weasyprint", specifier = ">=69.0" },
@@ -2489,6 +2491,32 @@ sdist = { url = "https://files.pythonhosted.org/packages/dc/d5/2c46334104cce9311
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/e9/64b7f15e4d2b9bc363e1a6e0abc518f7aea4b8dfeab8d15a25e508c31fb2/resend-2.32.2-py2.py3-none-any.whl", hash = "sha256:1a8df5ef54b3a5cb7bb18b745f85fda07f1fa8f79b83dd9a25f6e37fbd625ef2", size = 72664, upload-time = "2026-06-17T19:47:26.915Z" },
 ]
+
+[[package]]
+name = "resumer-core"
+version = "0.1.0"
+source = { editable = "../packages/resumer-core" }
+dependencies = [
+    { name = "jinja2" },
+    { name = "markupsafe" },
+    { name = "pillow" },
+    { name = "pydantic" },
+    { name = "pypdfium2" },
+    { name = "weasyprint" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jinja2" },
+    { name = "markupsafe" },
+    { name = "pillow", specifier = ">=10" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pypdfium2", specifier = ">=4" },
+    { name = "weasyprint", specifier = ">=62" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "rpds-py"

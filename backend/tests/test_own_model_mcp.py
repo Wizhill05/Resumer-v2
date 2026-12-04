@@ -35,9 +35,9 @@ from src.models.generation import (
 from src.models.profile import Profile, UserEducation, UserExperience, UserExtracurricular, UserProject
 from src.models.user import AccountCleanupTask, Base, InferenceModeChallenge, User
 from src.pipeline import job_runner
-from src.services import client_draft as draft_service
-from src.services import resume_render
-from src.template_registry.service import TemplateRegistryService
+from resumer_core import draft as draft_service
+from resumer_core import render as resume_render
+from resumer_core.templates import TemplateRegistryService
 from starlette.requests import Request
 
 pytestmark = pytest.mark.asyncio

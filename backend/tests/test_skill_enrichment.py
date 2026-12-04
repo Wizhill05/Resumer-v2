@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from src.core import skill_enrichment as se
+from resumer_core import skill_enrichment as se
 from src.pipeline import nodes as nodes_mod
 from src.schemas.pipeline import TailoredSummaryAndSkills
 

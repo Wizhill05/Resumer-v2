@@ -5,7 +5,7 @@ import re
 import pytest
 
 from src.pipeline import nodes as nodes_mod
-from src.services import resume_render
+from resumer_core import render as resume_render
 
 
 # ── Density scoring ──────────────────────────────────────────────────────────

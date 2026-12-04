@@ -24,11 +24,11 @@ import zlib
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Literal
 
-from src.core.config import settings
-from src.core.skill_enrichment import _display as _skill_display
-from src.core.skill_enrichment import _key as _skill_key
-from src.core.skill_enrichment import build_candidate_evidence, collect_evidence_skills, family_of
-from src.pipeline.nodes import (
+from resumer_core.config import get_config
+from resumer_core.skill_enrichment import _display as _skill_display
+from resumer_core.skill_enrichment import _key as _skill_key
+from resumer_core.skill_enrichment import build_candidate_evidence, collect_evidence_skills, family_of
+from resumer_core.rules import (
     EXTRACURRICULAR_HEADER_TITLES,
     VALID_CREATIVITY_MODES,
     _normalize_skills,
@@ -42,7 +42,7 @@ from src.pipeline.nodes import (
     postprocess_generated_skills,
     trim_oversize_bullets,
 )
-from src.services.resume_render import (
+from resumer_core.render import (
     REPAIR_TARGET_LINES_MAX,
     build_resume_markdown,
     check_horizontal_overflow,
@@ -56,9 +56,9 @@ from src.services.resume_render import (
 # ── Limits ────────────────────────────────────────────────────────────────────
 
 def max_submissions() -> int:
-    """The per-résumé submission cap, read from settings at call time (tests and admins can change it)."""
+    """The per-résumé submission cap, read from core config at call time (tests and admins can change it)."""
     try:
-        return int(getattr(settings, "OWN_MODEL_MAX_SUBMISSIONS", 6) or 6)
+        return int(getattr(get_config(), "max_submissions", 6) or 6)
     except (TypeError, ValueError):
         return 6
 

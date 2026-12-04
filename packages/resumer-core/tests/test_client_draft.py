@@ -9,8 +9,8 @@ import re
 
 import pytest
 
-from src.pipeline import nodes as nodes_mod
-from src.services import client_draft as cd
+from resumer_core import draft as cd
+from resumer_core import rules as nodes_mod
 from tests.client_draft_fixtures import (
     JOB_DESCRIPTION,
     PROFILES,
@@ -712,9 +712,9 @@ def test_own_model_merge_drops_covered_and_alias_duplicates_only():
 
 
 def test_submission_cap_is_read_at_call_time(monkeypatch):
-    from src.core.config import settings
+    from resumer_core.config import get_config
 
-    monkeypatch.setattr(settings, "OWN_MODEL_MAX_SUBMISSIONS", 9)
+    monkeypatch.setattr(get_config(), "max_submissions", 9)
     assert cd.max_submissions() == 9
     assert "at most 9" in " ".join(_built()["brief"]["process"])
 

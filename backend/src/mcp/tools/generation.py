@@ -30,7 +30,7 @@ from src.services.content_split import (
     split_is_allowed,
 )
 from src.services.template_layout import resolve_section_order
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 OWN_MODEL_NOTICE = (
     "Your assistant can write a resume in own-model mode without using your Resumer daily quota. "

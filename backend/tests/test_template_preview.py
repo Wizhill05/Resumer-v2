@@ -37,7 +37,7 @@ from src.services.template_layout import (
     load_sample_resume_fixture,
     render_template_preview_pages,
 )
-from src.template_registry.service import TemplateRegistryService
+from resumer_core.templates import TemplateRegistryService
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 

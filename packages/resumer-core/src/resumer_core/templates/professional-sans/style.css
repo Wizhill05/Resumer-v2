@@ -1,7 +1,7 @@
-@font-face { font-family: 'Resume Sans'; src: url('fonts/Arial.TTF'); font-weight: 400; }
-@font-face { font-family: 'Resume Sans'; src: url('fonts/Arialbd.TTF'); font-weight: 700; }
-@font-face { font-family: 'Resume Sans'; src: url('fonts/Ariali.TTF'); font-style: italic; }
-@font-face { font-family: 'Resume Sans'; src: url('fonts/Arialbi.TTF'); font-weight: 700; font-style: italic; }
+@font-face { font-family: 'Resume Sans'; src: url('fonts/Arial.TTF'), local('Arial'), local('Liberation Sans'), local('Arimo'); font-weight: 400; }
+@font-face { font-family: 'Resume Sans'; src: url('fonts/Arialbd.TTF'), local('Arial'), local('Liberation Sans'), local('Arimo'); font-weight: 700; }
+@font-face { font-family: 'Resume Sans'; src: url('fonts/Ariali.TTF'), local('Arial'), local('Liberation Sans'), local('Arimo'); font-style: italic; }
+@font-face { font-family: 'Resume Sans'; src: url('fonts/Arialbi.TTF'), local('Arial'), local('Liberation Sans'), local('Arimo'); font-weight: 700; font-style: italic; }
 * { box-sizing: border-box; }
 body { font-family: 'Resume Sans', sans-serif; line-height: 1.4; margin: 0; color: #000; background: #fff; overflow-wrap: anywhere; }
 code, pre, kbd, samp { font-family: 'Resume Sans', Arial, sans-serif; font-size: inherit; overflow-wrap: anywhere; }

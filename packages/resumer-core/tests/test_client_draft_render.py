@@ -10,8 +10,9 @@ from functools import lru_cache
 
 import pytest
 
-from src.services import client_draft as cd
-from src.services import resume_render
+from resumer_core import draft as cd
+from resumer_core import render as resume_render
+from resumer_core import templates_dir
 from tests.client_draft_fixtures import (
     BACKEND_DIR,
     BULLET_BANK,
@@ -387,7 +388,7 @@ def test_finalize_records_overflow_as_a_warning(pc_huge):
 def test_calibration_sample_resume_fills_the_page(template):
     """The sample résumé (a typical full server-style résumé) fills >= 97% of the usable page."""
     sample = json.loads((BACKEND_DIR.parent / "sample-resume" / "dario-altman.json").read_text())
-    manifest = json.loads((BACKEND_DIR / "templates" / template / "manifest.json").read_text())
+    manifest = json.loads((templates_dir() / template / "manifest.json").read_text())
     fitted = resume_render.render_fitted_document(
         template_id=template, profile=sample["profile"], resume=sample["resume"], manifest=manifest,
         section_order=manifest["default_section_order"],

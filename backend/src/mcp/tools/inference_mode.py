@@ -10,7 +10,7 @@ from src.models.user import User
 
 
 async def get_inference_mode_handler() -> dict[str, Any]:
-    from src.services.client_draft import max_submissions
+    from resumer_core.draft import max_submissions
 
     async with get_mcp_db() as db:
         user = await db.get(User, get_current_mcp_user().id)
