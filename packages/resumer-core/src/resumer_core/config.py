@@ -13,6 +13,7 @@ from resumer_core import templates_dir as _default_templates_dir
 class CoreConfig:
     templates_dir: Path = field(default_factory=_default_templates_dir)
     max_submissions: int = 6
+    max_invalid_submissions: int = 10
 
 
 _config: CoreConfig = CoreConfig()
@@ -30,7 +31,7 @@ def configure(**overrides: Any) -> CoreConfig:
             raise TypeError(f"Unknown CoreConfig field: {key!r}")
         if key == "templates_dir":
             value = Path(value)
-        elif key == "max_submissions":
+        elif key in ("max_submissions", "max_invalid_submissions"):
             value = int(value)
         setattr(_config, key, value)
     return _config
