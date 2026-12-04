@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
 from src.core.analytics import shutdown_analytics
-from src.api import account_deletion, account_welcome, cli_auth, profile, generation, system, imports, guest, admin, feedback, files, auth, admin_llm, internal_auth, integrations_github
+from src.api import account_deletion, account_welcome, cli_auth, profile, generation, sync, system, imports, guest, admin, feedback, files, auth, admin_llm, internal_auth, integrations_github
 from src.core.database import AsyncSessionLocal
 from src.services.llm_config import ensure_llm_schema, llm_config_service
 from src.services.guest_cleanup import guest_cleanup_loop
@@ -96,3 +96,4 @@ app.include_router(account_welcome.router)
 app.include_router(account_deletion.router)
 app.include_router(integrations_github.router)
 app.include_router(cli_auth.router)
+app.include_router(sync.router)
