@@ -1,3 +1,4 @@
+import asyncio
 import base64
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -1261,23 +1262,25 @@ async def render_pdf_preview_for_editor(
             "subtitle": profile.subtitle if profile else None,
         }
 
-    from resumer_core.render import fit_and_render_pdf
-
     manifest_data = manifest_obj.model_dump()
+    section_order = get_generation_section_order(gen.section_order, gen.template_id)
 
-    try:
+    def _render_preview_pages():
+        from resumer_core.pdfium import render_page_images
+        from resumer_core.render import fit_and_render_pdf
+
         pdf_bytes, fit_result = fit_and_render_pdf(
             template_id=gen.template_id,
             profile=profile_data,
             resume=data.resume,
             manifest=manifest_data,
-            section_order=get_generation_section_order(
-                gen.section_order, gen.template_id
-            ),
+            section_order=section_order,
         )
+        return render_page_images(pdf_bytes), fit_result
 
-        from resumer_core.pdfium import render_page_images
-        page_images = render_page_images(pdf_bytes)
+    try:
+        # WeasyPrint font fitting + rasterizing take seconds; keep them off the event loop.
+        page_images, fit_result = await asyncio.to_thread(_render_preview_pages)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Preview render failed: {exc}") from exc
 
@@ -1335,7 +1338,9 @@ async def detect_orphans_for_editor(
         raise HTTPException(status_code=500, detail="Template manifest missing.")
     manifest_data = manifest_obj.model_dump()
 
-    result = detect_resume_orphans(
+    # WeasyPrint layout inspection is CPU-bound; keep it off the event loop.
+    result = await asyncio.to_thread(
+        detect_resume_orphans,
         template_id=gen.template_id,
         profile=profile_data,
         resume=candidate_resume,
@@ -1462,7 +1467,11 @@ async def save_editor(
             "subtitle": profile.subtitle if profile else None,
         }
 
-    rendered = render_and_upload_resume_artifacts(
+    # WeasyPrint font fitting and the storage uploads block for seconds; run them in a
+    # worker thread so other requests keep flowing. Only plain values cross over; the
+    # DB session stays on the event loop.
+    rendered = await asyncio.to_thread(
+        render_and_upload_resume_artifacts,
         gen_id=gen_id,
         template_id=gen.template_id,
         profile_data=profile_data,
