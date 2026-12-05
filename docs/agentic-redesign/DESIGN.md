@@ -3,6 +3,13 @@
 Branch: `feat/agentic-resumer`. This file is the contract for every builder, reviewer, and the
 follow-up frontend thread. If you change an interface, update this file in the same commit.
 
+> **Update (restore-remote-mcp):** the hosted remote MCP (`https://api.resumer.buzz/mcp`), the OAuth
+> authorization server (`/oauth/*`, `/.well-known/oauth-*`), and the inference-mode API are **kept**. Web
+> connectors (ChatGPT Apps, claude.ai connectors) can only talk to a hosted MCP, so retiring it broke
+> them. Everything below that says "retire" or "removed" for those pieces is superseded: the hosted MCP
+> runs alongside the local stdio MCP (`agent-resumer`), the CLI device auth (`/cli-auth/*`, `rsm_`
+> tokens), and `/sync/*`. See section 10.
+
 Branding: the product, CLI, packages, MCP server, and skills are all named `resumer`
 (lowercase in code, ids, and commands). User-facing prose may say "Resumer".
 
@@ -29,26 +36,26 @@ The plan was checked against `backend/` at `83dccfbb` and the own-model design
    re-export shim (`from resumer_core.render import *`) silently breaks these patches because callers
    resolve the name in the *core* module. Rewire backend imports to the real core module, and patch
    the core module in tests. Do not add star-import shims.
-5. **Once the remote MCP is gone, the backend no longer needs `client_draft` at all.** It was only reached
-   through `src/mcp/tools/client_generation.py`. `client_draft` and its tests
-   (`test_client_draft*.py`) move wholesale to `resumer-core`. The backend keeps the server
-   pipeline plus the shared render/skills/schema code it imports from core.
+5. **`client_draft` lives in `resumer-core`.** `client_draft` and its tests (`test_client_draft*.py`)
+   moved wholesale to `resumer_core.draft`. The hosted MCP (`src/mcp/tools/client_generation.py`)
+   imports it from core; the backend keeps the server pipeline plus the shared render/skills/schema code
+   it imports from core.
 6. **Deploys would break.**
-   - `deploy-ec2.yml`'s health check POSTs to `/mcp` and waits for `401`. Retiring the MCP would fail
-     every deploy. It now checks `GET /system/health` and the OpenAPI paths for the new routers.
+   - `deploy-ec2.yml`'s health check POSTs to `/mcp` and waits for `401`. The hosted MCP is kept, so the
+     `/mcp` check is kept too, next to `GET /system/health` and the OpenAPI paths for the new routers.
    - The Docker build context is `backend/` in `docker-compose.yml`, `deploy.yml`, and the EC2 override.
      A path dependency on `../packages/resumer-core` cannot be seen from that context. The
      context becomes the repo root, with `dockerfile: backend/Dockerfile` and a root `.dockerignore`.
-7. **The OAuth authorization server is MCP-only plumbing.** `src/api/oauth.py` (`/.well-known/*`,
-   `/oauth/*`, dynamic client registration) exists only for claude.ai/ChatGPT MCP connectors (its
-   redirect allowlist is `.../api/mcp/auth_callback`). OAuth access tokens carry `aud` and are already
-   rejected by normal API auth. It is retired with the MCP. **Tables stay.** No destructive migration
-   on this branch (`oauth_*`, `users.inference_mode*`, `inference_mode_challenges` remain; a later
-   cleanup migration may drop them).
-8. **Inference-mode API is MCP-only.** `/inference-mode` and `/challenge` only toggle how the remote MCP
-   `generate_resume` behaves. Retired with the MCP (columns kept). The frontend thread must delete
-   `frontend/app/connect/own-model/*`, `frontend/app/oauth/authorize/*`, the agent/MCP connect page,
-   and `components/account/AgentModelCard.tsx` (see section 9).
+7. **The OAuth authorization server is MCP-only plumbing, and it stays.** `src/api/oauth.py`
+   (`/.well-known/*`, `/oauth/*`, dynamic client registration) exists for claude.ai/ChatGPT MCP
+   connectors (its redirect allowlist is `.../api/mcp/auth_callback`). `rsm_` CLI tokens are not JWTs, so
+   the MCP and OAuth layer refuse them; OAuth access tokens are refused on web-session-only routes.
+   Tables stay (`oauth_*`, `users.inference_mode*`, `inference_mode_challenges`), and no migration was
+   needed.
+8. **Inference-mode API is MCP-only, and it stays.** `/inference-mode` and `/challenge` toggle how the
+   hosted MCP `generate_resume` behaves (own-model mode). The frontend keeps
+   `frontend/app/connect/own-model/*`, `frontend/app/oauth/authorize/*`, the connect page, and
+   `components/account/AgentModelCard.tsx` (see section 9).
 9. **Quota isolation already exists.** Monthly/daily caps count only `inference_source == "server"`
    generations. Synced local résumés use `inference_source = "local"`, so they never consume the
    5/day hosted quota.
@@ -157,9 +164,9 @@ For PyPI, the `agent-resumer` distribution (console scripts `resumer` and `agent
   - `docker build -f backend/Dockerfile .` succeeds, and the image imports `src.main` and renders a sample PDF
     with both templates.
 
-## 3. Phase 1: retire remote MCP + device auth + sync (Builder B)
+## 3. Phase 1: device auth + sync (Builder B)
 
-### 3.1 Removals
+### 3.1 Removals (superseded: the hosted MCP, OAuth, and inference-mode routes were restored; see section 10)
 
 - `backend/src/mcp/` (all), the `app.mount("", get_mcp_app())`, the MCP session-manager lifespan hooks,
   the `mcp` dependency in `backend/pyproject.toml`.
@@ -633,7 +640,7 @@ following `interval`/`slow_down`. On `approved` it saves the credentials.
 ## 8. Out of scope (v1)
 
 Tombstone or deletion sync; multiple profiles; template authoring; Windows MSIX agent variants;
-the remote MCP (retired); frontend pages (separate thread, section 9).
+the hosted MCP's removal (it was restored, section 10); frontend pages (separate thread, section 9).
 
 ## 9. Notes for the frontend thread
 
@@ -648,8 +655,31 @@ the remote MCP (retired); frontend pages (separate thread, section 9).
   - Per-agent "paste this into your agent" prompts that run `uvx agent-resumer setup --agent <claude-code|codex|cursor|opencode|antigravity> --yes`
     and then ask the agent to run `resumer doctor`.
   - Plus a privacy/telemetry blurb (4.6), the 5/day hosted generation note (`--cloud`), and BYOK.
-- **Remove:** `app/connect/own-model/*`, `app/oauth/authorize/*`, the agent/MCP connector page
-  (`app/agent/page.tsx`), `components/account/AgentModelCard.tsx`, and any calls to `/inference-mode`,
-  `/challenge`, `/oauth/*`, or `/mcp`. Those backend routes return 404 after this branch.
+- **Keep (restored):** `app/connect/own-model/*`, `app/oauth/authorize/*`, the connect page,
+  `components/account/AgentModelCard.tsx`, and the calls to `/inference-mode`, `/challenge`, `/oauth/*`,
+  and `/mcp`. The backend routes exist again (section 10).
 - Backend routes are reached through the existing Next.js proxy with the session JWT (the `provider`
   claim makes it a web session). The CLI talks to `https://api.resumer.buzz` directly.
+
+## 10. Hosted remote MCP kept for web connectors
+
+The first cut of this redesign retired the hosted MCP and left only the local stdio MCP. That broke
+every web connector (ChatGPT Apps, claude.ai connectors), which cannot launch a local process. The hosted
+MCP is back at the same URLs, and both MCPs ship side by side:
+
+| | Local stdio MCP (`agent-resumer`) | Hosted MCP (`https://api.resumer.buzz/mcp`) |
+|---|---|---|
+| Clients | Claude Code, Codex, Cursor, opencode, Antigravity | ChatGPT web, claude.ai, other web connectors |
+| Auth | none locally; optional `rsm_` token for cloud sync | OAuth 2.1 (`/oauth/*`, `/.well-known/oauth-*`) |
+| Model | the user's own (BYOK / the agent itself) | hosted, or the user's own via own-model mode (`submit_resume_draft`) |
+
+- Restored from `373fd073^` with imports adapted to `resumer_core` (`resumer_core.draft`,
+  `.render`, `.pdfium`, `.templates`): `src/mcp/*`, `src/api/oauth.py`, `src/core/oauth.py`,
+  `src/api/inference_mode.py`, `scripts/mcp_cli.py`, `scripts/seed_own_model_fixtures.py`, the MCP/OAuth
+  tests, `ensure_oauth_schema()` in the lifespan, the MCP session manager, `app.mount("", get_mcp_app())`
+  (last, after every router), and the `mcp` dependency.
+- Unchanged from #56: `/cli-auth/*`, `rsm_` tokens (refused on admin, account deletion, device approval,
+  token management, and any `get_web_session_user` route), `/sync/*`, quotas.
+- `rsm_` tokens are not accepted by the MCP or `/oauth/userinfo` (they are not JWTs).
+- No migration: the OAuth tables and the `inference_mode` columns were never dropped.
+- The frontend pages the hosted MCP needs are listed in section 9 ("Keep (restored)").
