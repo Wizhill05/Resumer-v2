@@ -1,14 +1,6 @@
-import { headers } from "next/headers"
-import { permanentRedirect, redirect } from "next/navigation"
-import { agentsRedirectTarget, isProductionMainDomain, extractHostname } from "@/lib/agents-routing"
-import { AGENTS_SITE_URL } from "@/lib/seo"
+import { permanentRedirect } from "next/navigation"
 
-export default async function AgentRedirectPage() {
-  const hdrs = await headers()
-  const hostHeader = hdrs.get("x-forwarded-host") || hdrs.get("host")
-  const target = agentsRedirectTarget(hostHeader, AGENTS_SITE_URL)
-  if (isProductionMainDomain(extractHostname(hostHeader))) {
-    permanentRedirect(target)
-  }
-  redirect(target)
+// The hosted MCP connect page moved to /mcp. proxy.ts redirects first; this is the fallback.
+export default function LegacyConnectRedirect() {
+  permanentRedirect("/mcp")
 }

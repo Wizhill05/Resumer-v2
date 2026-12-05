@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
-import { Menu, X, Sun, Moon, LayoutDashboard, FilePlus2, User, History, LifeBuoy, ChevronRight, Settings, LayoutTemplate, BookOpen, Bot } from "lucide-react"
+import { Menu, X, Sun, Moon, LayoutDashboard, FilePlus2, User, History, LifeBuoy, ChevronRight, Settings, LayoutTemplate, BookOpen, Bot, Plug } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useSession } from "next-auth/react"
 import { useGenerationStats } from "@/components/useGenerationStats"
@@ -86,6 +86,7 @@ const publicLinks = [
   { href: "/resume-templates", label: "Templates", icon: LayoutTemplate },
   { href: "/tailor-resume-to-job-description", label: "Tailoring guide", icon: BookOpen },
   { href: AGENTS_SITE_URL, label: "Agents", icon: Bot },
+  { href: "/mcp", label: "MCP", icon: Plug },
   { href: "/support", label: "Support", icon: LifeBuoy },
 ]
 
@@ -272,7 +273,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
       {/* Fullscreen Mobile Hamburger Menu Overlay */}
       {open && mounted && createPortal(
         <div
-          className={`fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
+          className={`${pathname === "/mcp" ? "agent-mobile-menu" : ""} fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
             closing ? "mobile-nav-exit" : "mobile-nav-enter"
           }`}
           role="dialog"

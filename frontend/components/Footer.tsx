@@ -54,6 +54,12 @@ export function Footer({ variant = "simple", siteBaseUrl = "" }: FooterProps) {
                 Agents
               </a>
               <Link
+                href={siteHref("/mcp")}
+                className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+              >
+                MCP
+              </Link>
+              <Link
                 href={siteHref("/support")}
                 className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
               >
@@ -132,6 +138,12 @@ export function Footer({ variant = "simple", siteBaseUrl = "" }: FooterProps) {
             >
               Agents
             </a>
+            <Link
+              href="/mcp"
+              className="text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"
+            >
+              MCP
+            </Link>
             <Link
               href="/try"
               className="inline-flex items-center gap-1 text-[var(--fluid-ink)]/70 hover:text-[#ff4e26] transition-colors dark:text-zinc-300"

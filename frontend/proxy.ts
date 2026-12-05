@@ -3,10 +3,8 @@ import {
   extractHostname,
   isAgentsSubdomain,
   isMainAppRoute,
-  isProductionMainDomain,
   mainOriginForAgentsHost,
 } from "@/lib/agents-routing"
-import { AGENTS_SITE_URL } from "@/lib/seo"
 
 export function proxy(request: NextRequest) {
   const hostHeader =
@@ -36,11 +34,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL(`/agents${pathname}${search}`, request.url))
   }
 
+  // The old hosted-MCP connect pages now live at /mcp.
   if (pathname === "/agent" || pathname === "/connect") {
-    if (isProductionMainDomain(hostname)) {
-      return NextResponse.redirect(new URL(AGENTS_SITE_URL), 308)
-    }
-    return NextResponse.redirect(new URL("/agents", request.url), 307)
+    return NextResponse.redirect(new URL(`/mcp${search}`, request.url), 308)
   }
 
   return NextResponse.next()
