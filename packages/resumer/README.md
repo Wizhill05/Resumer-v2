@@ -27,6 +27,7 @@ uvx agent-resumer setup --agent claude-code --yes
 
 - Stores your canonical profile and tailored résumés locally in `~/.resumer` (override with `$RESUMER_HOME`).
 - Exposes a local stdio MCP server (`resumer mcp`) plus three bundled agent skills (`resumer-tailor`, `resumer-profile-builder`, `resumer-review`).
+- Is the local half of Résumer's MCP story. Web connectors (ChatGPT, claude.ai) that cannot launch a local process keep using the hosted MCP at `https://api.resumer.buzz/mcp`; the two run side by side.
 - Evaluates drafts, checks layout/orphan constraints, and renders publication-ready PDFs and PNG previews deterministically on your machine.
 - Supports BYOK generation (`--model provider:model`) and optional cloud sync / hosted generation (`resumer login`, `resumer sync`, `resumer generate --cloud`).
 

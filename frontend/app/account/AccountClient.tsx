@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { LogOut, Copy, Check, User, Shield, LifeBuoy, Bot, ChevronRight } from "lucide-react"
+import { LogOut, Copy, Check, User, Shield, LifeBuoy, Bot, Plug, ChevronRight } from "lucide-react"
 import { PageHero } from "@/components/PageHero"
 import { signOutAction } from "@/app/actions"
 import { clearResumePdfCache } from "@/lib/resume-pdf-cache"
@@ -10,6 +10,7 @@ import { DAILY_GENERATION_CAP, useGenerationStats } from "@/components/useGenera
 import { useIsAdmin } from "@/components/useIsAdmin"
 import { GithubConnectionCard } from "@/components/github/GithubConnectionCard"
 import { ConnectedDevicesCard } from "@/components/account/ConnectedDevicesCard"
+import { AgentModelCard } from "@/components/account/AgentModelCard"
 import { AGENTS_SITE_URL } from "@/lib/seo"
 import { DeleteAccountSection } from "./DeleteAccountSection"
 
@@ -62,6 +63,7 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
     { href: "/profile", icon: User, title: "Résumé profile", desc: "Experience, projects, skills", external: false },
     { href: "/support", icon: LifeBuoy, title: "Support", desc: "Bugs, questions, feature requests", external: false },
     { href: AGENTS_SITE_URL, icon: Bot, title: "Connect an agent", desc: "Local-first CLI, MCP & skills for coding agents", external: true },
+    { href: "/mcp", icon: Plug, title: "Connect ChatGPT or Claude", desc: "Hosted MCP server for chat apps and remote MCP clients", external: false },
     ...(isAdmin ? [{ href: "/admin", icon: Shield, title: "Admin", desc: "Analytics, users, limits", external: false }] : []),
   ]
 
@@ -153,7 +155,7 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
                 ? "Admin account: daily and monthly caps bypassed."
                 : stats?.cap === null
                   ? "No daily limit on this account."
-                  : `${stats?.cap ?? DAILY_GENERATION_CAP} free hosted builds per rolling 24 hours. Résumés built locally by your agent don't count toward this limit.`}
+                  : `${stats?.cap ?? DAILY_GENERATION_CAP} free hosted builds per rolling 24 hours. Résumés built locally, or written by your agent's own model over MCP, don't count toward this limit.`}
             </p>
           </section>
 
@@ -212,6 +214,8 @@ export function AccountClient({ name, email, image, provider }: AccountClientPro
             </nav>
           </div>
         </div>
+
+        <AgentModelCard />
 
         <ConnectedDevicesCard />
 

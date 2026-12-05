@@ -12,7 +12,7 @@ export const HOME_DESCRIPTION =
 
 // Signed-in app routes (anonymous visitors are redirected away) and endpoints.
 // Disallowed in robots.txt so crawlers don't spend time on them. Don't add a
-// route that redirects somewhere public (e.g. /connect -> https://agents.resumer.buzz), or crawlers
+// route that redirects somewhere public (e.g. /connect -> /mcp), or crawlers
 // can't follow the redirect.
 export const CRAWL_BLOCKED_PREFIXES = [
   "/account",
@@ -22,6 +22,7 @@ export const CRAWL_BLOCKED_PREFIXES = [
   "/cli-auth",
   "/dashboard",
   "/ingest",
+  "/oauth",
   "/onboarding",
   "/profile",
   "/try/result",
@@ -30,7 +31,7 @@ export const CRAWL_BLOCKED_PREFIXES = [
 
 // Sent with X-Robots-Tag: noindex. Includes crawlable-but-private pages such as
 // the support inbox, which must stay crawlable so Google can see the noindex.
-export const NOINDEX_PREFIXES = [...CRAWL_BLOCKED_PREFIXES, "/support"] as const
+export const NOINDEX_PREFIXES = [...CRAWL_BLOCKED_PREFIXES, "/support", "/connect/own-model"] as const
 
 // Shared JSON-LD node. Pages that reference `${SITE_URL}/#organization` include
 // it in their own @graph so each page validates on its own.

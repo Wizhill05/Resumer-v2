@@ -1,5 +1,5 @@
 const AGENTS_MAIN_APP_ROUTE_RE =
-  /^\/(try|dashboard|profile|account|cli-auth|auth|admin|onboarding|welcome|support|privacy|resume-templates|tailor-resume-to-job-description)(\/|$)/
+  /^\/(try|dashboard|profile|account|cli-auth|auth|mcp|oauth|connect|admin|onboarding|welcome|support|privacy|resume-templates|tailor-resume-to-job-description)(\/|$)/
 
 export function extractHostname(hostHeader: string | null | undefined): string {
   if (!hostHeader) return ""

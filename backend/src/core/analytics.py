@@ -65,3 +65,16 @@ def capture_generation(gen: Generation, outcome: GenerationEvent) -> None:
 def shutdown_analytics() -> None:
     if _client.cache_info().currsize:
         _client().shutdown()
+
+
+def capture_inference_mode_changed(distinct_id: str, previous: str, mode: str, via: str) -> None:
+    if not settings.POSTHOG_PROJECT_TOKEN or settings.POSTHOG_ENVIRONMENT != "production":
+        return
+    try:
+        _client().capture(
+            "inference_mode_changed",
+            distinct_id=distinct_id,
+            properties={"from": previous, "to": mode, "via": via, "$process_person_profile": False},
+        )
+    except Exception:
+        logger.warning("Could not queue inference mode analytics", exc_info=True)
