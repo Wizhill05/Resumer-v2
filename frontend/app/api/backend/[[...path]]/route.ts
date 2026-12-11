@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { ACCOUNT_PENDING_DELETION } from "@/lib/account-deletion"
-import { SESSION_COOKIE_NAME, auth } from "@/lib/auth"
+import { auth } from "@/lib/auth"
+import { expiredSessionCookies, isSessionCookieName } from "@/lib/session-cookie"
 import { backendTokenForSession } from "@/lib/jwt"
 
 const BACKEND_URL = process.env.BACKEND_INTERNAL_URL ?? "http://localhost:8000"
@@ -57,16 +58,9 @@ async function handleProxy(
         { status: 401 },
       )
       for (const { name } of req.cookies.getAll()) {
-        // Auth.js may split a large session into `<name>.0`, `<name>.1`, ...
-        if (name === SESSION_COOKIE_NAME || name.startsWith(`${SESSION_COOKIE_NAME}.`)) {
-          res.cookies.set(name, "", {
-            path: "/",
-            maxAge: 0,
-            httpOnly: true,
-            sameSite: "lax",
-            secure: SESSION_COOKIE_NAME.startsWith("__Secure-"),
-          })
-        }
+        if (!isSessionCookieName(name)) continue
+        // Clear both the host-only and the shared (.resumer.buzz) copy.
+        for (const value of expiredSessionCookies(name)) res.headers.append("Set-Cookie", value)
       }
       return res
     }

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { Check } from "lucide-react"
-import { Nav } from "@/components/Nav"
+import { SessionNav } from "@/components/SessionNav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 import { TryCta } from "@/components/seo/TryCta"
@@ -100,7 +100,7 @@ export default function ResumeTemplatesPage() {
   return (
     <main className="app-surface flex min-h-screen flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <Nav />
+      <SessionNav />
       <PageHero
         title="Free ATS-friendly resume templates"
         subtitle="Two single-column templates that applicant tracking systems read correctly. The samples below are real one-page PDFs, made with a fictional candidate."

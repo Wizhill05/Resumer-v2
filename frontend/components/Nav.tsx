@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { Menu, X, Sun, Moon, LayoutDashboard, FilePlus2, User, History, LifeBuoy, ChevronRight, Settings, LayoutTemplate, BookOpen, Bot, Plug } from "lucide-react"
@@ -10,6 +10,7 @@ import { useGenerationStats } from "@/components/useGenerationStats"
 import { createPortal } from "react-dom"
 import { AccountMenu } from "@/components/AccountMenu"
 import { AGENTS_SITE_URL } from "@/lib/seo"
+import { isAgentsSubdomain } from "@/lib/agents-routing"
 import {
   getLastSeen,
   hasGuestTicketMarker,
@@ -90,6 +91,13 @@ const publicLinks = [
   { href: "/support", label: "Support", icon: LifeBuoy },
 ]
 
+const noSubscribe = () => () => {}
+
+/** True on agents.resumer.buzz, where the agents page is served at "/". */
+function useOnAgentsHost() {
+  return useSyncExternalStore(noSubscribe, () => isAgentsSubdomain(window.location.hostname), () => false)
+}
+
 function AccountStatsLine() {
   const { data: stats } = useGenerationStats()
   if (!stats) return null
@@ -138,6 +146,9 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
   // and the first client render agree (status is "loading" on both), so this
   // only switches to the app links after the session resolves.
   const isSignedIn = signedIn || sessionStatus === "authenticated"
+  const onAgentsHost = useOnAgentsHost()
+  const isActive = (href: string) =>
+    href === AGENTS_SITE_URL ? pathname === "/agents" || onAgentsHost : pathname === href
   const links = isSignedIn ? defaultLinks : publicLinks
 
   useEffect(() => {
@@ -215,7 +226,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
           {/* Desktop links */}
           <div className="hidden items-center gap-1 text-sm font-semibold md:flex">
             {links.map((link) => {
-              const active = pathname === link.href
+              const active = isActive(link.href)
               const cls = `relative px-3 py-1.5 transition-colors ${
                 active
                   ? "bg-orange-50 dark:bg-orange-950/50 text-[#ff4e26]"
@@ -273,7 +284,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
       {/* Fullscreen Mobile Hamburger Menu Overlay */}
       {open && mounted && createPortal(
         <div
-          className={`${pathname === "/mcp" ? "agent-mobile-menu" : ""} fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
+          className={`fixed inset-0 z-[100] flex flex-col bg-[#fbfbf3] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 md:hidden ${
             closing ? "mobile-nav-exit" : "mobile-nav-enter"
           }`}
           role="dialog"
@@ -400,7 +411,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean } = {}) {
                 Navigation
               </p>
               {links.map((link, idx) => {
-                const active = pathname === link.href
+                const active = isActive(link.href)
                 const Icon = link.icon
                 return (
                   <div

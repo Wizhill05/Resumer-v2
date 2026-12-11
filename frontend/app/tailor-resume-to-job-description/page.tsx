@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Nav } from "@/components/Nav"
+import { SessionNav } from "@/components/SessionNav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 import { TryCta } from "@/components/seo/TryCta"
@@ -81,7 +81,7 @@ export default function TailorResumeGuidePage() {
   return (
     <main className="app-surface flex min-h-screen flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <Nav />
+      <SessionNav />
       <PageHero
         narrow
         title={TITLE}

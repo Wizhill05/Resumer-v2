@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import {
@@ -16,6 +16,26 @@ import { signOutAction } from "@/app/actions"
 import { clearResumePdfCache } from "@/lib/resume-pdf-cache"
 import { LoginModal } from "@/components/LoginModal"
 import { useIsAdmin } from "@/components/useIsAdmin"
+import { Button } from "@/components/ui/button"
+import { isAgentsSubdomain, mainOriginForAgentsHost } from "@/lib/agents-routing"
+
+const noSubscribe = () => () => {}
+
+/**
+ * On agents.resumer.buzz, OAuth can't start (its callbacks are registered for
+ * resumer.buzz), so "Sign in" opens the main site's login instead. The session
+ * cookie is shared, so the agents page shows the account once signed in.
+ */
+function useMainSiteLogin(): string | null {
+  return useSyncExternalStore(
+    noSubscribe,
+    () =>
+      isAgentsSubdomain(window.location.hostname)
+        ? `${mainOriginForAgentsHost(window.location.host, window.location.protocol)}/?login=1`
+        : null,
+    () => null,
+  )
+}
 
 function initials(name?: string | null, email?: string | null) {
   if (name?.trim()) {
@@ -39,6 +59,7 @@ function providerLabel(provider?: string) {
 export function AccountMenu({ signedIn = false }: { signedIn?: boolean } = {}) {
   const { data: session, status } = useSession()
   const isAdmin = useIsAdmin()
+  const mainSiteLogin = useMainSiteLogin()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -86,6 +107,13 @@ export function AccountMenu({ signedIn = false }: { signedIn?: boolean } = {}) {
   }
 
   if (!session?.user) {
+    if (mainSiteLogin) {
+      return (
+        <Button variant="default" size="sm" className="ml-1" onClick={() => window.location.assign(mainSiteLogin)}>
+          Sign in
+        </Button>
+      )
+    }
     return <LoginModal triggerClassName="ml-1" callbackUrl="/dashboard" />
   }
 

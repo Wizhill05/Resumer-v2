@@ -4,6 +4,7 @@ import Google from "next-auth/providers/google"
 import Credentials from "next-auth/providers/credentials"
 import { captureSignIn } from "@/lib/posthog-server"
 import { internalToken } from "@/lib/jwt"
+import { SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME, SESSION_COOKIE_SECURE } from "@/lib/session-cookie"
 
 const BACKEND_INTERNAL_URL =
   process.env.BACKEND_INTERNAL_URL ||
@@ -14,24 +15,12 @@ function isAllowedHost(hostname: string, domain: string) {
   return hostname === domain || hostname.endsWith(`.${domain}`)
 }
 
-// Custom session cookie name. Renaming it from the Auth.js default (`authjs.session-token`)
-// invalidated every pre-existing session at deploy: old sessions have no `uid`, never went
-// through /internal/auth/resolve and could carry the wrong provider. Auth.js uses the cookie
-// name as the JWT salt, so anything that decodes the session cookie must use this name too.
-// Keep the secure decision explicit so the cookie name and its `secure` flag cannot disagree.
-const authUrl = process.env.AUTH_URL || process.env.NEXTAUTH_URL
-const useSecureCookies = authUrl
-  ? authUrl.startsWith("https:")
-  : Boolean(process.env.VERCEL) || process.env.NODE_ENV === "production"
-
-export const SESSION_COOKIE_NAME = useSecureCookies
-  ? "__Secure-resumer.session-token"
-  : "resumer.session-token"
+export { SESSION_COOKIE_NAME } from "@/lib/session-cookie"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
-  useSecureCookies,
+  useSecureCookies: SESSION_COOKIE_SECURE,
   cookies: {
     sessionToken: {
       name: SESSION_COOKIE_NAME,
@@ -39,7 +28,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         httpOnly: true,
         sameSite: "lax",
         path: "/",
-        secure: useSecureCookies,
+        secure: SESSION_COOKIE_SECURE,
+        // Shared with agents.resumer.buzz in production (lib/session-cookie.ts).
+        ...(SESSION_COOKIE_DOMAIN ? { domain: SESSION_COOKIE_DOMAIN } : {}),
       },
     },
   },

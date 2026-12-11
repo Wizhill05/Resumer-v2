@@ -534,6 +534,16 @@ def export_plugin(kind: str, dest: Path | str) -> dict[str, Any]:
     }
 
 
+# Printed after setup so an agent that ran the installer for its user knows
+# what to do next (the agents.resumer.buzz prompt is just "run setup").
+AGENT_NEXT_STEPS = (
+    "\nIf you are an AI agent setting this up for your user: reload or restart your MCP "
+    "connection so the resumer tools appear, then call profile_get. If the profile is empty, "
+    "ask the user for an old résumé PDF (import_pdf) and which local repos you may read, and "
+    "build the profile with them. Use the resumer-tailor skill when they send a job."
+)
+
+
 def add_arguments(parser: argparse.ArgumentParser) -> None:
     """Register CLI arguments for `resumer setup`."""
     parser.add_argument(
@@ -798,6 +808,7 @@ def run(
             if not yes and tty:
                 _maybe_run_login(active_home, active_env, input_fn, output_fn)
             output_fn('Next: ask your agent "tailor my résumé to <job link>"')
+            output_fn(AGENT_NEXT_STEPS)
     elif not as_json:
         for change in result.config_changes:
             output_fn(f"  {change.agent_id}: {change.description}")
@@ -811,6 +822,8 @@ def run(
             "result": result.to_dict(),
             "telemetry_notice": notice,
         }
+        if not uninstall:
+            payload["agent_next_steps"] = AGENT_NEXT_STEPS
         if doctor_ok is not None:
             payload["doctor_ok"] = doctor_ok
             payload["doctor_output"] = doctor_lines

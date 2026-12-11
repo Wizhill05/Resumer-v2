@@ -5,8 +5,19 @@ import {
   isMainAppRoute,
   mainOriginForAgentsHost,
 } from "@/lib/agents-routing"
+import { duplicatedSessionCookies, expiredHostOnlyCookie } from "@/lib/session-cookie"
 
 export function proxy(request: NextRequest) {
+  const response = route(request)
+  // Drop the old host-only session cookie once the shared one exists, so
+  // sign-out (which clears the shared cookie) signs the browser out fully.
+  for (const name of duplicatedSessionCookies(request.headers.get("cookie"))) {
+    response.headers.append("Set-Cookie", expiredHostOnlyCookie(name))
+  }
+  return response
+}
+
+function route(request: NextRequest): NextResponse {
   const hostHeader =
     request.headers.get("x-forwarded-host") || request.headers.get("host") || ""
   const hostname = extractHostname(hostHeader)

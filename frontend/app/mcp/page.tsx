@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
-import { Nav } from "@/components/Nav"
+import { SessionNav } from "@/components/SessionNav"
 import { Footer } from "@/components/Footer"
 import { ConnectClient } from "./ConnectClient"
 
@@ -16,8 +16,8 @@ export default function McpPage() {
     process.env.NEXT_PUBLIC_MCP_URL || "https://api.resumer.buzz/mcp"
 
   return (
-    <main className="agent-page flex-1 flex flex-col bg-[#fbfbf3] dark:bg-zinc-900 text-black dark:text-white min-h-screen font-sans">
-      <Nav />
+    <main className="flex-1 flex flex-col bg-[#fbfbf3] dark:bg-zinc-900 text-black dark:text-white min-h-screen font-sans">
+      <SessionNav />
       <ConnectClient mcpUrl={mcpUrl} />
       <Footer />
     </main>

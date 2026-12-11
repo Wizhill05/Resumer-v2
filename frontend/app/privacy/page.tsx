@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
-import { Nav } from "@/components/Nav"
+import { SessionNav } from "@/components/SessionNav"
 import { Footer } from "@/components/Footer"
 import { PageHero } from "@/components/PageHero"
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <main className="app-surface flex min-h-screen flex-col">
-      <Nav />
+      <SessionNav />
       <PageHero
         narrow
         title="Privacy"
