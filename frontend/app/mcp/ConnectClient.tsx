@@ -5,7 +5,9 @@ import Link from "next/link"
 import { Check } from "lucide-react"
 import { AgentMarks } from "@/components/landing/AgentMarks"
 import { FluidField } from "@/components/landing/FluidField"
+import { AccessTokenSection } from "./AccessTokenSection"
 import { agentPrompt } from "@/lib/agent-prompt"
+import { copyText } from "@/lib/copy-text"
 import { AGENTS_SITE_URL } from "@/lib/seo"
 
 interface ConnectClientProps {
@@ -16,46 +18,8 @@ export function ConnectClient({ mcpUrl }: ConnectClientProps) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle")
   const prompt = agentPrompt(mcpUrl)
 
-  const copyWithSelection = () => {
-    const previousFocus = document.activeElement
-    const selection = window.getSelection()
-    const ranges = selection
-      ? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index))
-      : []
-    const textarea = document.createElement("textarea")
-    textarea.value = prompt
-    textarea.readOnly = true
-    textarea.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px"
-    document.body.appendChild(textarea)
-    try {
-      textarea.focus({ preventScroll: true })
-      textarea.select()
-      textarea.setSelectionRange(0, textarea.value.length)
-      return document.execCommand("copy")
-    } finally {
-      textarea.remove()
-      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
-      selection?.removeAllRanges()
-      ranges.forEach((range) => selection?.addRange(range))
-    }
-  }
-
   const handleCopy = async () => {
-    // HTTP links need the synchronous selection method inside the click gesture.
-    if (window.isSecureContext && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(prompt)
-        setCopyStatus("copied")
-        return
-      } catch {
-        // A denied Clipboard API permission can still allow selection copying.
-      }
-    }
-    try {
-      setCopyStatus(copyWithSelection() ? "copied" : "error")
-    } catch {
-      setCopyStatus("error")
-    }
+    setCopyStatus((await copyText(prompt)) ? "copied" : "error")
   }
 
   return (
@@ -100,7 +64,7 @@ export function ConnectClient({ mcpUrl }: ConnectClientProps) {
           <ol className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
             {[
               ["Copy and send the prompt", "Open ChatGPT, Claude or another AI app and paste the prompt above. The app needs to support remote MCP servers with OAuth, or be able to guide you through its setup."],
-              ["Follow the sign-in link", "The agent will configure the connection or explain the steps it cannot perform. Open the authorization link it provides, sign in to Résumer, and approve access. Follow any instructions about which device must open the link or callback. Never share your password or tokens in the chat."],
+              ["Follow the sign-in link", "The agent will configure the connection or explain the steps it cannot perform. Open the authorization link it provides, sign in to Résumer, and approve access. Follow any instructions about which device must open the link or callback. Never share your password in the chat."],
               ["Check your profile", "Return to your agent after signing in. It should check your profile for missing information. Share an old résumé with the agent, or import PDFs or enter your details on your Résumer profile. Some agents may need a restart or a reconnect before tools appear."],
               ["Provide a job description", "Once the agent confirms your profile is ready, give it a job description and ask it to generate a tailored résumé. Review the result and follow the agent’s link to your PDF."],
             ].map(([title, description], index) => (
@@ -123,6 +87,8 @@ export function ConnectClient({ mcpUrl }: ConnectClientProps) {
           </p>
           <code className="mt-3 inline-block max-w-full overflow-x-auto border border-zinc-300 bg-white/60 px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-800/60">{mcpUrl}</code>
         </section>
+
+        <AccessTokenSection mcpUrl={mcpUrl} />
 
         <section aria-labelledby="own-model-heading" className="border-t border-zinc-200 py-8 dark:border-zinc-800">
           <h2 id="own-model-heading" className="text-sm font-bold">Let your agent&apos;s model write the résumé</h2>

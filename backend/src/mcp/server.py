@@ -12,6 +12,7 @@ from starlette.datastructures import Headers
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
+from src.core.auth import CLI_TOKEN_PREFIX, _lookup_cli_token_and_user, _touch_cli_token_last_used
 from src.core.database import AsyncSessionLocal
 from src.core.oauth import decode_oauth_token
 from src.mcp.context import reset_current_mcp_user, set_current_mcp_user
@@ -689,8 +690,10 @@ class MCPAuthMiddleware:
         query_string = scope.get("query_string", b"").decode("utf-8")
 
         token: str | None = None
+        from_header = False
         if auth_header and auth_header.startswith("Bearer "):
             token = auth_header[7:].strip()
+            from_header = True
         elif "token=" in query_string:
             from urllib.parse import parse_qs
             parsed = parse_qs(query_string)
@@ -725,6 +728,24 @@ class MCPAuthMiddleware:
             )
             await response(scope, receive, send)
             return
+        # Access tokens (rsm_...) created on resumer.buzz/mcp let agents that can't finish a
+        # browser login (they run on a server, so the OAuth redirect to localhost never
+        # reaches them) connect with a static header. Like the REST API, accept them only
+        # from the Authorization header, never from the URL, where they would get logged.
+        if token.startswith(CLI_TOKEN_PREFIX):
+            user = None
+            if from_header:
+                async with AsyncSessionLocal() as db:
+                    found = await _lookup_cli_token_and_user(db, token)
+                    if found is not None:
+                        cli_token, user = found
+                        await _touch_cli_token_last_used(db, cli_token)
+            if user is None:
+                await _invalid_token_response(scope, receive, send)
+                return
+            await self._run_as(user, scope, receive, send)
+            return
+
         # Validate token
         payload = decode_oauth_token(token)
         if not payload:
@@ -792,6 +813,9 @@ class MCPAuthMiddleware:
             await response(scope, receive, send)
             return
 
+        await self._run_as(user, scope, receive, send)
+
+    async def _run_as(self, user: User, scope: Scope, receive: Receive, send: Send) -> None:
         if user.is_pending_deletion:
             response = JSONResponse(
                 status_code=401,
@@ -811,6 +835,24 @@ class MCPAuthMiddleware:
             await self.app(scope, receive, send)
         finally:
             reset_current_mcp_user(token_ctx)
+
+
+async def _invalid_token_response(scope: Scope, receive: Receive, send: Send) -> None:
+    response = Response(
+        content=json.dumps({
+            "error": "Unauthorized: Invalid or revoked access token.",
+            "message": "This Résumer access token is invalid or was revoked.",
+            "hint": "Create a new access token at https://resumer.buzz/mcp and update your agent's MCP config.",
+        }),
+        status_code=401,
+        media_type="application/json",
+        headers={
+            "WWW-Authenticate": 'Bearer error="invalid_token"',
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "*",
+        },
+    )
+    await response(scope, receive, send)
 
 
 from mcp.server.transport_security import TransportSecuritySettings

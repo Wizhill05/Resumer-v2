@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, ExternalLink, Laptop, Loader2, Terminal, Trash2 } from "lucide-react"
+import { AlertTriangle, ExternalLink, KeyRound, Laptop, Loader2, Terminal, Trash2 } from "lucide-react"
 import { AGENTS_SITE_URL } from "@/lib/seo"
 
 export interface CliTokenItem {
@@ -16,6 +16,8 @@ export interface CliTokenItem {
 }
 
 const QUERY_KEY = ["cli-tokens"]
+// Matches ACCESS_TOKEN_CLIENT_NAME in backend/src/api/cli_auth.py: tokens made on /mcp.
+const ACCESS_TOKEN_CLIENT = "access-token"
 
 function formatPlatform(platform: string | null): string {
   if (!platform) return "CLI"
@@ -92,10 +94,11 @@ export function ConnectedDevicesCard() {
         <div>
           <h2 id="connected-devices-heading" className="flex items-center gap-2 text-sm font-semibold text-ink-muted">
             <Terminal size={15} aria-hidden="true" className="text-ember" />
-            <span>Connected CLI devices</span>
+            <span>CLI devices &amp; access tokens</span>
           </h2>
           <p className="mt-1.5 max-w-xl text-sm text-ink-soft">
-            Machines authorized via <code className="rounded bg-app px-1.5 py-0.5 font-mono text-xs text-ink">resumer login</code> to sync profiles, résumés, and cloud builds.
+            Machines authorized via <code className="rounded bg-app px-1.5 py-0.5 font-mono text-xs text-ink">resumer login</code>, and access tokens created on the{" "}
+            <a href="/mcp#access-token" className="font-semibold text-ink underline underline-offset-4 hover:text-ember">MCP page</a> for agents on other machines.
           </p>
         </div>
 
@@ -140,6 +143,7 @@ export function ConnectedDevicesCard() {
       ) : (
         <ul className="mt-5 divide-y divide-line overflow-hidden rounded-md border border-line bg-app/40">
           {tokens.map((token) => {
+            const isAccessToken = token.client_name === ACCESS_TOKEN_CLIENT
             const isConfirming = confirmingId === token.id
             const isRevokingThis =
               revokeMutation.isPending && revokeMutation.variables === token.id
@@ -151,7 +155,7 @@ export function ConnectedDevicesCard() {
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper text-ink-soft">
-                    <Laptop size={15} aria-hidden="true" />
+                    {isAccessToken ? <KeyRound size={15} aria-hidden="true" /> : <Laptop size={15} aria-hidden="true" />}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -159,14 +163,14 @@ export function ConnectedDevicesCard() {
                         {token.name || token.client_name || "CLI Device"}
                       </span>
                       <span className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink-soft">
-                        {formatPlatform(token.platform)}
+                        {isAccessToken ? "Access token" : formatPlatform(token.platform)}
                       </span>
                       <code className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
                         {token.token_prefix}…
                       </code>
                     </div>
                     <p className="mt-1 text-xs text-ink-muted">
-                      Connected {formatDate(token.created_at)}
+                      {isAccessToken ? "Created" : "Connected"} {formatDate(token.created_at)}
                       <span className="mx-1.5 text-ink-faint" aria-hidden="true">·</span>
                       Last used: {formatDate(token.last_used_at)}
                     </p>

@@ -224,6 +224,25 @@ async def test_consent_page_escapes_user_controlled_values(client: AsyncClient, 
     assert "<script>alert(1)</script>" not in res.text
 
 
+@pytest.mark.parametrize(
+    "redirect_uri, shows_note",
+    [
+        ("http://localhost:33418/callback", True),
+        ("http://127.0.0.1:6274/oauth/callback", True),
+        ("http://[::1]:8080/callback", True),
+        ("https://chatgpt.com/connector_platform_oauth_redirect", False),
+    ],
+)
+async def test_consent_page_points_remote_agents_to_access_tokens(
+    client: AsyncClient, async_db: AsyncSession, redirect_uri: str, shows_note: bool
+):
+    user = await _make_user(async_db)
+    cid = await _make_client(async_db, [redirect_uri])
+    res = await client.get("/oauth/authorize", params=_get_params(cid, redirect_uri, token=_signed(user)))
+    assert res.status_code == 200
+    assert ("/mcp#access-token" in res.text) is shows_note
+
+
 # ── Legitimate flow still works ──────────────────────────────────────────────
 
 async def test_signed_token_with_registered_redirect_succeeds(client: AsyncClient, async_db: AsyncSession):

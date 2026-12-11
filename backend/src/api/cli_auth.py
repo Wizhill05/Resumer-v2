@@ -8,7 +8,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.generation import daily_generation_quota, generation_caps
@@ -33,6 +33,10 @@ DEFAULT_POLL_INTERVAL_SECONDS = 5
 SLOW_DOWN_INCREMENT_SECONDS = 5
 DEVICE_START_HOURLY_LIMIT = 20
 UNKNOWN_CODE_HOURLY_LIMIT = 20
+ACCESS_TOKEN_HOURLY_LIMIT = 10
+MAX_ACTIVE_TOKENS = 25
+ACCESS_TOKEN_CLIENT_NAME = "access-token"
+DEFAULT_ACCESS_TOKEN_NAME = "MCP access token"
 
 
 def _as_utc(dt: datetime) -> datetime:
@@ -110,6 +114,18 @@ class DeviceInspectResponse(BaseModel):
     status: str
     created_at: datetime
     expires_at: datetime
+
+
+class CreateAccessTokenRequest(BaseModel):
+    name: str | None = None
+
+
+class CreateAccessTokenResponse(BaseModel):
+    id: str
+    name: str | None
+    token: str
+    token_prefix: str
+    created_at: datetime
 
 
 class CliTokenItem(BaseModel):
@@ -358,6 +374,61 @@ async def approve_device_code(
     row.decided_at = now
     await db.commit()
     return {"status": new_status}
+
+
+@router.post("/tokens", response_model=CreateAccessTokenResponse, status_code=status.HTTP_201_CREATED)
+async def create_access_token(
+    payload: CreateAccessTokenRequest = Body(default_factory=CreateAccessTokenRequest),
+    user: User = Depends(get_web_session_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mint a token from a signed-in browser for an agent that can't finish a browser login.
+
+    Coding agents on a server or another computer can't receive the hosted MCP's
+    OAuth redirect (it points at localhost on the agent's machine). They send this
+    token as an ``Authorization: Bearer`` header instead.
+    """
+    await check_rate_limit(
+        db,
+        key=f"access-token-create:{user.id}",
+        limit=ACCESS_TOKEN_HOURLY_LIMIT,
+        window=timedelta(hours=1),
+        friendly={"code": "rate_limited", "message": "Too many tokens created. Try again in an hour."},
+    )
+    active = await db.execute(
+        select(func.count())
+        .select_from(CliToken)
+        .where(CliToken.user_id == user.id, CliToken.revoked_at.is_(None))
+    )
+    if (active.scalar_one() or 0) >= MAX_ACTIVE_TOKENS:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "too_many_tokens",
+                "message": "You have too many active tokens. Revoke unused ones on your account page first.",
+            },
+        )
+
+    plaintext = generate_cli_token()
+    now = datetime.now(timezone.utc)
+    token = CliToken(
+        user_id=user.id,
+        token_hash=hash_cli_token(plaintext),
+        token_prefix=plaintext[:12],
+        name=_trim_truncate(payload.name, 80, default=DEFAULT_ACCESS_TOKEN_NAME),
+        client_name=ACCESS_TOKEN_CLIENT_NAME,
+        platform=None,
+        created_at=now,
+    )
+    db.add(token)
+    await db.commit()
+    return CreateAccessTokenResponse(
+        id=str(token.id),
+        name=token.name,
+        token=plaintext,
+        token_prefix=token.token_prefix,
+        created_at=now,
+    )
 
 
 @router.get("/tokens", response_model=list[CliTokenItem])
