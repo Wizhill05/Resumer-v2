@@ -18,6 +18,7 @@ from src.core.database import get_db
 from src.core.oauth import create_oauth_access_token
 from src.main import app
 from src.mcp.server import mcp_server
+from src.models.cli_auth import CliToken
 from src.models.user import Base, User
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
@@ -26,7 +27,7 @@ TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 @pytest.fixture
 async def async_db():
     engine = create_async_engine(TEST_DB_URL, echo=False)
-    tables = [User.__table__]
+    tables = [User.__table__, CliToken.__table__]
     async with engine.begin() as conn:
         await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, tables=tables))
 
@@ -172,7 +173,10 @@ async def test_mcp_messages_unauthenticated_request_returns_401(client: AsyncCli
 
 @pytest.mark.asyncio
 async def test_mcp_and_oauth_userinfo_reject_cli_tokens(client: AsyncClient):
-    """rsm_ CLI tokens belong to the local CLI; the hosted MCP/OAuth layer only takes OAuth JWTs."""
+    """An unknown rsm_ token is rejected by the MCP, and OAuth userinfo never takes rsm_ tokens.
+
+    Real access tokens on the hosted MCP are covered in test_mcp_access_tokens.py.
+    """
     headers = {"Authorization": "Bearer rsm_" + "a" * 43}
 
     mcp_res = await client.post(

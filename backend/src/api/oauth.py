@@ -227,6 +227,15 @@ async def register_oauth_client(
     )
 
 
+def _is_loopback_redirect(redirect_uri: str) -> bool:
+    """True when the client is a local app (Claude Code, Codex, Cursor...) listening on localhost."""
+    try:
+        host = (urlparse(redirect_uri).hostname or "").lower()
+    except ValueError:
+        return False
+    return host in ("localhost", "::1") or host.startswith("127.")
+
+
 # --- Authorization Endpoint (RFC 6749 + RFC 7636 PKCE) ---
 
 _HANDOFF_AUDIENCE = "resumer-oauth-authorize"
@@ -314,6 +323,18 @@ async def oauth_authorize_get(
         )
     )
 
+    # A local app finishes this sign-in by redirecting to localhost on the device that opened
+    # this page. When the agent runs somewhere else (a server, a VM, a cloud sandbox), that
+    # redirect never reaches it, so point those users at an access token instead.
+    remote_note = ""
+    if _is_loopback_redirect(redirect_uri):
+        token_url = esc(f"{frontend_url}/mcp#access-token")
+        remote_note = (
+            '<p class="remote-note"><strong>Agent running on a server or another computer?</strong> '
+            f"This sign-in finishes on <em>this</em> device, so it won&#39;t reach it. "
+            f'<a href="{token_url}">Create an access token</a> and add it to the agent instead.</p>'
+        )
+
     consent_html = f"""<!DOCTYPE html>
 <html>
 <head>
@@ -339,6 +360,9 @@ async def oauth_authorize_get(
         .btn-submit:active {{ transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }}
         .btn-cancel {{ display: inline-block; width: 100%; margin-top: 12px; padding: 10px 0; font-size: 13px; color: #71717a; text-decoration: none; transition: color 0.2s; }}
         .btn-cancel:hover {{ color: #a1a1aa; }}
+        .remote-note {{ margin-top: 18px; padding-top: 16px; border-top: 1px solid #27272a; font-size: 12.5px; line-height: 1.55; color: #a1a1aa; text-align: left; }}
+        .remote-note strong {{ color: #e4e4e7; font-weight: 600; }}
+        .remote-note a {{ color: #ff7a5c; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }}
     </style>
 </head>
 <body>
@@ -372,6 +396,7 @@ async def oauth_authorize_get(
             <button type="submit" class="btn-submit">Authorize {e_client_name}</button>
             <a href="{cancel_url}" class="btn-cancel">Cancel</a>
         </form>
+        {remote_note}
     </div>
 </body>
 </html>"""
