@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react"
-import { AgentMarks } from "@/components/landing/AgentMarks"
+import { AgentLogo } from "@/components/agents/AgentLogo"
+import { AGENTS } from "@/components/agents/agents-data"
 import { AGENTS_SITE_URL } from "@/lib/seo"
 
 /**
@@ -22,9 +23,17 @@ export function AgentSection() {
         >
           How your agent works with RéSUMER
         </h2>
-        <div className="mt-5 flex items-center justify-center gap-3 text-[var(--fluid-ink)] dark:text-zinc-50">
-          <AgentMarks />
-        </div>
+        <ul
+          className="mt-5 flex items-center justify-center gap-3 text-[var(--fluid-ink)] dark:text-zinc-50"
+          aria-label="Works with Claude Code, Codex, Cursor, OpenCode and Antigravity"
+        >
+          {AGENTS.map((agent) => (
+            <li key={agent.id} title={agent.label}>
+              <AgentLogo agent={agent} size={20} />
+              <span className="sr-only">{agent.label}</span>
+            </li>
+          ))}
+        </ul>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--fluid-ink-soft)] sm:text-base dark:text-zinc-300">
           Run <code className="font-mono font-semibold">uvx agent-resumer setup</code> once. Your coding agent uses its own model over local stdio MCP with full access to your repos and zero quota — while Résumer enforces 1-page ATS layout, orphan checks, and optional cloud sync.
         </p>

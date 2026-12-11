@@ -6,13 +6,15 @@ import { FluidField } from "@/components/landing/FluidField"
 import { LoginModal } from "@/components/LoginModal"
 import { CalligraphyTitle } from "@/components/landing/CalligraphyTitle"
 import { HeroThemeToggle } from "@/components/landing/HeroThemeToggle"
-import { AGENTS_SITE_URL } from "@/lib/seo"
 
 const subtleButton =
   "group inline-flex items-center justify-center gap-1.5 sm:gap-2 border border-[var(--fluid-ink)]/25 bg-white/40 px-2.5 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm text-[var(--fluid-ink)] backdrop-blur-sm transition-colors hover:border-[var(--fluid-ink)]/50 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fluid-ink)] dark:border-white/25 dark:bg-white/5 dark:text-[var(--fluid-ink)] dark:hover:border-white/50 dark:hover:bg-white/10 dark:focus-visible:outline-white"
 
 const heroAction =
   "group inline-flex items-center justify-center gap-1.5 px-1 py-1.5 text-xs font-semibold text-[var(--fluid-ink-soft)] underline underline-offset-4 dark:text-[#fff2ef]/90 sm:text-[var(--fluid-ink)] sm:dark:text-[var(--fluid-ink)] transition-colors hover:text-[var(--fluid-ink-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fluid-ink)] sm:gap-2 sm:border sm:border-[var(--fluid-ink)]/25 sm:bg-white/40 sm:px-4 sm:py-2 sm:text-sm sm:no-underline sm:backdrop-blur-sm sm:hover:border-[var(--fluid-ink)]/50 sm:hover:bg-white/70 dark:focus-visible:outline-white sm:dark:border-white/25 sm:dark:bg-white/5 sm:dark:hover:border-white/50 sm:dark:hover:bg-white/10"
+
+const heroTextLink =
+  "inline-flex items-center gap-2 text-[11px] font-medium text-[var(--fluid-ink-soft)] dark:text-[#fff2ef]/90 transition-colors hover:text-[var(--fluid-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fluid-ink)] sm:text-sm"
 
 export function HeroSection() {
   return (
@@ -30,6 +32,7 @@ export function HeroSection() {
           </Link>
           <div className="flex items-center gap-3 text-xs font-semibold sm:gap-4">
             <LoginModal
+              openFromQuery
               triggerClassName="rounded-none text-[var(--fluid-ink)]/80 transition-colors hover:text-[var(--fluid-ink)]"
             >
               Sign in
@@ -54,7 +57,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Login and guest actions with agent compatibility link */}
+      {/* Login and guest actions with hosted MCP link */}
       <div className="relative z-20 mt-auto flex flex-col items-center justify-end px-4 pb-6 sm:px-5 sm:pb-10 md:pb-14">
         <div className="hero-sub-elements flex flex-col items-center gap-4 sm:gap-6">
           <h1 className="max-w-[20rem] text-balance text-center text-[13px] font-semibold leading-snug text-[var(--fluid-ink-soft)] sm:max-w-none sm:text-base dark:text-[#fff2ef]/90">
@@ -79,14 +82,14 @@ export function HeroSection() {
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <a
-              href={AGENTS_SITE_URL}
-              className="inline-flex items-center gap-2 text-[11px] font-medium text-[var(--fluid-ink-soft)] dark:text-[#fff2ef]/90 transition-colors hover:text-[var(--fluid-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fluid-ink)] sm:text-sm"
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link
+              href="/mcp"
+              className={heroTextLink}
             >
-              <span>Connect your agent</span>
+              <span>Use the hosted MCP</span>
               <span aria-hidden="true" className="translate-y-[3px]"><AgentMarks /></span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>

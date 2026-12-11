@@ -25,12 +25,15 @@ export function LoginModal({
   triggerClassName,
   callbackUrl = "/dashboard",
   returnTo,
+  openFromQuery = false,
   children,
 }: {
   triggerClassName?: string
   callbackUrl?: string
   /** Page to come back to if sign-in fails or is cancelled. Defaults to the homepage. */
   returnTo?: string
+  /** Open on load when the URL has ?login=1 (agents.resumer.buzz links here to sign in). */
+  openFromQuery?: boolean
   /** Custom trigger; when provided, triggerClassName styles the button. */
   children?: React.ReactNode
 }) {
@@ -42,6 +45,16 @@ export function LoginModal({
     setOpen(false)
     setShowEmail(false)
   }
+
+  useEffect(() => {
+    if (!openFromQuery) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get("login") !== "1") return
+    url.searchParams.delete("login")
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off open from the URL
+    setOpen(true)
+  }, [openFromQuery])
 
   // Close on Escape key
   useEffect(() => {

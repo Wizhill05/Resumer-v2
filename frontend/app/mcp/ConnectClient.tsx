@@ -91,6 +91,13 @@ export function ConnectClient({ mcpUrl }: ConnectClientProps) {
               onFocus={(event) => event.currentTarget.select()}
             />
           )}
+          <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+            Prefer a local coding agent?{" "}
+            <a href={AGENTS_SITE_URL} className="font-bold underline underline-offset-4 hover:text-[#ff4e26]">
+              See the agents page
+            </a>{" "}
+            for the one-line local setup.
+          </p>
         </div>
       </section>
 
